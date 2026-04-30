@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puul — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1D9E75;
+    --green-light: #25C492;
+    --green-dim: rgba(29,158,117,0.12);
+    --green-glow: rgba(29,158,117,0.25);
+    --bg: #0B0E0D;
+    --bg2: #111614;
+    --bg3: #161C1A;
+    --card: #1A201E;
+    --card2: #1F2724;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #F0F5F2;
+    --text2: #8A9E97;
+    --text3: #5A6E68;
+    --red: #E24B4A;
+    --amber: #E8A020;
+    --blue: #3A8FDD;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
+
+  /* ── SHELL ── */
+  .shell {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    grid-template-rows: 100vh;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR NAV ── */
+  .nav {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    gap: 6px;
+    z-index: 10;
+  }
+  .nav-logo {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--green);
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+    cursor: pointer;
+  }
+  .nav-btn {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    transition: all .2s;
+    position: relative;
+  }
+  .nav-btn:hover { background: var(--bg3); color: var(--text2); }
+  .nav-btn.active { background: var(--green-dim); color: var(--green); }
+  .nav-btn.active::before {
+    content: '';
+    position: absolute;
+    left: -1px; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 24px;
+    background: var(--green);
+    border-radius: 0 3px 3px 0;
+  }
+  .nav-spacer { flex: 1; }
+  .nav-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--green) 0%, #0D6B50 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #fff; cursor: pointer;
+  }
+
+  /* ── MAIN AREA ── */
+  .main {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    overflow: hidden;
+  }
+
+  /* ── SCREENS (toggle visibility) ── */
+  .screen { display: none; width: 100%; height: 100vh; overflow: hidden; }
+  .screen.active { display: contents; }
+
+  /* ── LEFT PANEL ── */
+  .left-panel {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .left-header {
+    padding: 22px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .left-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .left-header p {
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.5;
+  }
+
+  /* ── SEARCH FORM ── */
+  .search-form { padding: 16px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .field-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .field-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+  .field-input-wrap {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex; align-items: center; gap: 8px;
+    transition: border-color .2s;
+  }
+  .field-input-wrap:focus-within { border-color: var(--green); }
+  .field-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .field-dot.green { background: var(--green); }
+  .field-dot.red { background: var(--red); }
+  .field-input-wrap input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: var(--font); font-size: 13px; flex: 1;
+  }
+  .field-input-wrap input::placeholder { color: var(--text3); }
+  .time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .time-field {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .time-field .time-label { font-size: 10px; color: var(--text3); }
+  .time-field select, .time-field input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: var(--font); font-size: 13px; width: 100%; cursor: pointer;
+  }
+  .search-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--green);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .search-btn::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background .2s;
+  }
+  .search-btn:hover::after { background: rgba(255,255,255,0.08); }
+  .search-btn:active { transform: scale(0.98); }
+  .loc-dropdown {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0; right: 0;
+    background: var(--card2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    z-index: 100;
+    max-height: 220px;
+    overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .loc-dropdown::-webkit-scrollbar { width: 4px; }
+  .loc-dropdown::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .loc-item {
+    padding: 9px 12px;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 0.5px solid var(--border);
+    line-height: 1.4;
+    transition: background .1s;
+  }
+  .loc-item:last-child { border-bottom: none; }
+  .loc-item:hover, .loc-item.highlighted { background: var(--bg3); color: var(--text); }
+  .loc-item .loc-match { color: var(--green); font-weight: 600; }
+  .loc-empty { padding: 10px 12px; font-size: 12px; color: var(--text3); }
+
+
+  /* ── RESULTS LIST ── */
+  .results-scroll { flex: 1; overflow-y: auto; padding: 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .results-scroll::-webkit-scrollbar { width: 4px; }
+  .results-scroll::-webkit-scrollbar-track { background: transparent; }
+  .results-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .result-count { font-size: 11px; color: var(--text3); padding: 0 8px 8px; }
+  .result-count span { color: var(--green); font-weight: 600; }
+
+  /* ── ROUTE CARD ── */
+  .route-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all .2s;
+    animation: fadeUp .3s ease both;
+  }
+  .route-card:hover { border-color: var(--border2); background: var(--card2); transform: translateY(-1px); }
+  .route-card.selected { border-color: var(--green); background: var(--card2); box-shadow: 0 0 0 1px var(--green-glow); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .rc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .rc-rank { font-size: 10px; color: var(--text3); display: flex; align-items: center; gap: 4px; }
+  .rc-rank .rank-n { font-size: 18px; font-weight: 600; color: var(--text); font-family: var(--mono); }
+  .rc-score-badge {
+    font-size: 12px; font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--green-dim);
+    color: var(--green);
+  }
+  .rc-score-badge.mid { background: rgba(232,160,32,0.12); color: var(--amber); }
+  .rc-score-badge.low { background: rgba(226,75,74,0.12); color: var(--red); }
+  .rc-driver { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .rc-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; flex-shrink: 0;
+  }
+  .rc-driver-info { flex: 1; min-width: 0; }
+  .rc-driver-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .rc-driver-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .rc-route-path {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.5;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .rc-path-row { display: flex; align-items: center; gap: 6px; }
+  .rc-path-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .rc-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .rc-metric {
+    background: var(--bg3);
+    border-radius: 6px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .rc-metric-val { font-size: 13px; font-weight: 600; color: var(--text); }
+  .rc-metric-label { font-size: 9px; color: var(--text3); margin-top: 1px; }
+  .rc-tag-row { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  .rc-tag {
+    font-size: 10px; padding: 2px 7px;
+    border-radius: 6px; font-weight: 500;
+  }
+  .tag-green { background: var(--green-dim); color: var(--green); }
+  .tag-amber { background: rgba(232,160,32,0.12); color: var(--amber); }
+  .tag-blue { background: rgba(58,143,221,0.12); color: var(--blue); }
+
+  /* ── RIGHT PANEL / MAP ── */
+  .right-panel {
+    background: var(--bg);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .map-header {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 5;
+    background: linear-gradient(to bottom, rgba(11,14,13,0.95) 0%, transparent 100%);
+  }
+  .map-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .map-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .map-controls { display: flex; gap: 6px; }
+  .map-ctrl-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11px;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all .15s;
+  }
+  .map-ctrl-btn:hover { border-color: var(--border2); color: var(--text); }
+  .map-ctrl-btn.active { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+
+  /* Fake map canvas */
+  .fake-map {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #0F1610;
+  }
+  .map-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(29,158,117,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(29,158,117,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  /* Simulated roads */
+  .road { position: absolute; background: rgba(255,255,255,0.06); border-radius: 2px; }
+  .road.h { height: 3px; }
+  .road.v { width: 3px; }
+  .road.major { background: rgba(255,255,255,0.1); }
+
+  /* Route polyline animated */
+  .route-line {
+    position: absolute;
+    height: 4px;
+    border-radius: 2px;
+    transform-origin: left center;
+    animation: drawLine .6s ease both;
+  }
+  @keyframes drawLine {
+    from { transform: scaleX(0); opacity: 0; }
+    to { transform: scaleX(1); opacity: 1; }
+  }
+
+  /* Markers */
+  .map-marker {
+    position: absolute;
+    display: flex; flex-direction: column; align-items: center;
+    transform: translate(-50%, -100%);
+    animation: markerPop .4s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes markerPop {
+    from { transform: translate(-50%, -80%); opacity: 0; scale: 0.5; }
+    to { transform: translate(-50%, -100%); opacity: 1; scale: 1; }
+  }
+  .marker-pin {
+    width: 32px; height: 32px; border-radius: 50% 50% 50% 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    transform: rotate(-45deg);
+  }
+  .marker-pin span { transform: rotate(45deg); display: block; }
+  .marker-label {
+    margin-top: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 10px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  /* Traffic overlay */
+  .traffic-overlay {
+    position: absolute; pointer-events: none;
+    border-radius: 3px;
+    opacity: 0;
+    transition: opacity .4s;
+  }
+  .traffic-overlay.visible { opacity: 1; }
+
+  /* Map detail card */
+  .map-detail {
+    position: absolute;
+    bottom: 20px; right: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    width: 260px;
+    animation: slideUp .3s ease both;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .md-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+  .md-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .md-label { font-size: 11px; color: var(--text3); }
+  .md-val { font-size: 11px; font-weight: 600; color: var(--text); }
+  .md-bar-bg { width: 80px; height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .md-bar-fill { height: 100%; border-radius: 3px; }
+  .md-score-big {
+    text-align: center;
+    padding: 10px;
+    background: var(--green-dim);
+    border-radius: 8px;
+    margin-top: 10px;
+  }
+  .md-score-n { font-size: 28px; font-weight: 700; color: var(--green); font-family: var(--mono); }
+  .md-score-l { font-size: 10px; color: var(--green); opacity: .7; margin-top: 2px; }
+  .accept-btn {
+    width: 100%;
+    padding: 11px;
+    margin-top: 10px;
+    background: var(--green);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .accept-btn:hover { background: var(--green-light); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--text3);
+    font-size: 13px;
+    text-align: center;
+    padding: 2rem;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 8px; opacity: .5; }
+
+  /* ── LOADING ANIMATION ── */
+  .loading-overlay {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    z-index: 100;
+    opacity: 1;
+    transition: opacity .4s;
+  }
+  .loading-overlay.out { opacity: 0; pointer-events: none; }
+  .loading-logo { font-size: 40px; font-weight: 700; color: var(--green); letter-spacing: -2px; }
+  .loading-bar-bg {
+    width: 160px; height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .loading-bar {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    animation: loadBar 1.2s ease both;
+  }
+  @keyframes loadBar { from { width: 0; } to { width: 100%; } }
+  .loading-text { font-size: 12px; color: var(--text3); }
+
+  /* ── ACCEPTED SCREEN ── */
+  .accepted-overlay {
+    position: fixed; inset: 0;
+    background: rgba(11,14,13,0.92);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+  }
+  .accepted-overlay.show { display: flex; }
+  .accepted-card {
+    background: var(--card);
+    border: 1px solid var(--green);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+    animation: cardPop .5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes cardPop {
+    from { scale: .8; opacity: 0; }
+    to { scale: 1; opacity: 1; }
+  }
+  .accepted-icon { font-size: 48px; margin-bottom: 12px; }
+  .accepted-title { font-size: 22px; font-weight: 700; color: var(--green); margin-bottom: 6px; }
+  .accepted-sub { font-size: 13px; color: var(--text3); margin-bottom: 20px; line-height: 1.5; }
+  .accepted-eta {
+    background: var(--green-dim);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .eta-n { font-size: 36px; font-weight: 700; color: var(--green); font-family: var(--mono); }
+  .eta-l { font-size: 11px; color: var(--green); opacity: .7; }
+  .dismiss-btn {
+    width: 100%;
+    padding: 11px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text2);
+    font-family: var(--font);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* ── DRIVER SCREEN ── */
+  .driver-header {
+    padding: 22px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .driver-status {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--green-dim);
+    border: 1px solid rgba(29,158,117,0.3);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--green);
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .driver-route-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin: 12px 12px 0;
+    flex-shrink: 0;
+  }
+  .drc-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .drc-path { display: flex; flex-direction: column; gap: 5px; }
+  .drc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); }
+  .drc-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .requests-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 4px; flex-shrink: 0; }
+  .requests-title { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; }
+  .requests-badge { font-size: 10px; background: var(--green-dim); color: var(--green); padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .request-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all .2s;
+    animation: fadeUp .3s ease both;
+  }
+  .request-card:hover { border-color: var(--border2); }
+  .rqc-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .rqc-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .rqc-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .rqc-detour {
+    background: rgba(232,160,32,0.1);
+    color: var(--amber);
+    font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 6px;
+    white-space: nowrap;
+  }
+  .rqc-detour.good { background: var(--green-dim); color: var(--green); }
+  .rqc-trip {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 11px; color: var(--text2); line-height: 1.5;
+  }
+  .rqc-actions { display: flex; gap: 6px; }
+  .rqc-btn {
+    flex: 1; padding: 9px;
+    border-radius: 9px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    border: none;
+    transition: all .15s;
+  }
+  .rqc-btn.accept { background: var(--green); color: #fff; }
+  .rqc-btn.accept:hover { background: var(--green-light); }
+  .rqc-btn.decline { background: var(--bg3); color: var(--text3); border: 1px solid var(--border); }
+  .rqc-btn.decline:hover { color: var(--red); border-color: var(--red); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--card);
+    border: 1px solid var(--green);
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-size: 13px; color: var(--green); font-weight: 500;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loader">
+  <div class="loading-logo">puul.</div>
+  <div class="loading-bar-bg"><div class="loading-bar"></div></div>
+  <div class="loading-text">Cargando demo...</div>
+</div>
+
+<!-- Accepted overlay -->
+<div class="accepted-overlay" id="accepted-overlay">
+  <div class="accepted-card">
+    <div class="accepted-icon">🎉</div>
+    <div class="accepted-title">¡Match confirmado!</div>
+    <div class="accepted-sub" id="accepted-text">Tu conductor está en camino. Recibirás una notificación cuando esté cerca.</div>
+    <div class="accepted-eta">
+      <div class="eta-n" id="eta-n">7</div>
+      <div class="eta-l">minutos de espera estimados</div>
+    </div>
+    <button class="dismiss-btn" onclick="document.getElementById('accepted-overlay').classList.remove('show')">Cerrar</button>
+  </div>
+</div>
+
+
+<!-- AGENT 2: Notification Agent -->
+<div id="notif-panel" style="position:fixed;top:20px;right:20px;z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:300px"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- App shell -->
+<div class="shell">
+  <!-- Sidebar nav -->
+  <nav class="nav">
+    <div class="nav-logo" onclick="showToast('Puul — Smart Mobility')">p</div>
+    <button class="nav-btn active" id="nav-rider" onclick="switchScreen('rider')" title="Buscar viaje">🔍</button>
+    <button class="nav-btn" id="nav-driver" onclick="switchScreen('driver')" title="Mis rutas">🚗</button>
+    <button class="nav-btn" onclick="showToast('Historial próximamente')" title="Historial">📋</button>
+    <button class="nav-btn" onclick="showToast('Analytics próximamente')" title="Analytics">📊</button>
+    <div class="nav-spacer"></div>
+    <button class="nav-btn" onclick="showToast('Configuración')" title="Config">⚙️</button>
+    <div class="nav-avatar" title="Mi perfil">MG</div>
+  </nav>
+
+  <!-- Main content -->
+  <div class="main" id="main-area">
+
+    <!-- ══ RIDER SCREEN ══ -->
+    <div class="screen active" id="screen-rider">
+      <!-- Left: search + results -->
+      <div class="left-panel">
+        <div class="left-header">
+          <h2>Buscar viaje</h2>
+          <p>Encuentra conductores que pasen cerca de tu ruta</p>
+        </div>
+
+        <div class="search-form">
+          <!-- Pickup autocomplete -->
+          <div class="field-group" style="position:relative">
+            <div class="field-label">Punto de abordaje</div>
+            <div class="field-input-wrap" id="pickup-wrap">
+              <div class="field-dot green"></div>
+              <input type="text" id="pickup-input" placeholder="Escribe una colonia, calle o lugar..." autocomplete="off"
+                oninput="onLocInput(this,'pickup')" onfocus="onLocInput(this,'pickup')" onblur="hideDropdown('pickup',300)" />
+            </div>
+            <div id="pickup-dropdown" class="loc-dropdown" style="display:none"></div>
+          </div>
+          <!-- Dropoff autocomplete -->
+          <div class="field-group" style="position:relative">
+            <div class="field-label">Destino</div>
+            <div class="field-input-wrap" id="dropoff-wrap">
+              <div class="field-dot red"></div>
+              <input type="text" id="dropoff-input" placeholder="Escribe una colonia, calle o lugar..." autocomplete="off"
+                oninput="onLocInput(this,'dropoff')" onfocus="onLocInput(this,'dropoff')" onblur="hideDropdown('dropoff',300)" />
+            </div>
+            <div id="dropoff-dropdown" class="loc-dropdown" style="display:none"></div>
+          </div>
+          <!-- Date + Time native inputs -->
+          <div class="time-row" style="margin-bottom:12px">
+            <div class="time-field">
+              <div class="time-label">Fecha</div>
+              <input type="date" id="date-select"
+                value="2026-04-30" min="2026-04-30" max="2026-05-01"
+                onchange="onDateChange()" />
+            </div>
+            <div class="time-field">
+              <div class="time-label">Hora de salida</div>
+              <input type="time" id="time-select"
+                value="07:30" min="06:00" max="19:40"
+                onchange="onTimeChange()" />
+            </div>
+          </div>
+          <button class="search-btn" onclick="runSearch()">Buscar conductores →</button>
+        </div>
+
+        <div style="padding: 8px 20px 4px; flex-shrink:0;">
+          <div class="result-count" id="result-count" style="display:none"></div>
+        </div>
+        <div class="results-scroll" id="results-scroll">
+          <div class="empty-state">
+            <div class="empty-icon">🚗</div>
+            <div>Ingresa tu origen y destino<br>para ver conductores disponibles</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: map -->
+      <div class="right-panel">
+        <div class="map-header">
+          <div>
+            <div class="map-title" id="map-title">Mapa de rutas — Monterrey MTY</div>
+            <div class="map-sub" id="map-sub">Selecciona una ruta para visualizarla</div>
+          </div>
+          <div class="map-controls">
+            <button class="map-ctrl-btn" id="traffic-btn" onclick="toggleTrafficVisual()">🚦 Tráfico</button>
+            <button class="map-ctrl-btn active" id="maps-btn" onclick="toggleLeaflet()">🗺 Mapa real</button>
+            <button class="map-ctrl-btn" onclick="showToast('Satellite view próximamente')">🛰 Satélite</button>
+          </div>
+        </div>
+        <div class="fake-map" id="fake-map">
+          <div class="map-grid"></div>
+          <div id="map-content"></div>
+          <div id="traffic-overlays"></div>
+          <div id="leaflet-map" style="position:absolute;inset:0;z-index:3;border-radius:inherit;overflow:hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DRIVER SCREEN ══ -->
+    <div class="screen" id="screen-driver">
+      <div class="left-panel">
+        <div class="driver-header">
+          <div>
+            <div style="font-size:16px;font-weight:600;color:var(--text)">Mi ruta hoy</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:2px">Jue 30 Abr · 07:15 salida · Itzel V.</div>
+          </div>
+          <div class="driver-status"><div class="status-dot"></div>En línea</div>
+        </div>
+
+        <div class="driver-route-card">
+          <div class="drc-label">Ruta activa</div>
+          <div class="drc-path">
+            <div class="drc-row"><div class="drc-dot" style="background:var(--green)"></div>Valle de Lincoln, Nuevo León</div>
+            <div style="border-left:1px dashed var(--border);margin-left:3px;height:8px"></div>
+            <div class="drc-row"><div class="drc-dot" style="background:var(--red)"></div>Tecnológico de Monterrey, Dist. Tec</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <div class="rc-metric" style="flex:1"><div class="rc-metric-val">30.7</div><div class="rc-metric-label">km totales</div></div>
+            <div class="rc-metric" style="flex:1"><div class="rc-metric-val">105</div><div class="rc-metric-label">min aprox</div></div>
+            <div class="rc-metric" style="flex:1"><div class="rc-metric-val">2</div><div class="rc-metric-label">asientos</div></div>
+          </div>
+        </div>
+
+        <div class="requests-header">
+          <div class="requests-title">Solicitudes recibidas</div>
+          <div class="requests-badge" id="req-badge">3 nuevas</div>
+        </div>
+
+        <div class="results-scroll" id="driver-requests">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Driver map -->
+      <div class="right-panel">
+        <div class="map-header">
+          <div>
+            <div class="map-title">Vista conductor — Ruta 1038 · Itzel V.</div>
+            <div class="map-sub">Valle de Lincoln → Tec de Monterrey · 3 solicitudes activas</div>
+          </div>
+          <div class="map-controls">
+            <button class="map-ctrl-btn" onclick="showToast('Iniciando navegación...')">🗺 Navegar</button>
+          </div>
+        </div>
+        <div class="fake-map" id="driver-map">
+          <div class="map-grid"></div>
+          <div id="driver-map-content"></div>
+          <div id="driver-leaflet-map" style="position:absolute;inset:0;z-index:3;border-radius:inherit;overflow:hidden"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const CASES = [
+  { label:'Clear winner', pickup:'Av. Universidad y Av. Adolfo López Mateos, San Nicolás', dropoff:'UANL Ciudad Universitaria', rejected:140, matches:[
+    { id:'1010', name:'Camila L.', time:'06:11', date:'Jue 30 Abr', vehicle:'Hatchback · Nissan March', seats:3, score:55.1, prox:61.6, cov:100, t:34.2, det:50.2, detourKm:1.75, pickDist:0.19, drpDist:0.30, origin:'Av. Rómulo Garza, San Nicolás', dest:'Santa Luz, General Escobedo', color:'#1D9E75', initials:'CL', tags:['Buena hora','100% cobertura'] },
+    { id:'1063', name:'Roberto J.', time:'12:51', date:'Jue 30 Abr', vehicle:'Sedan · Nissan Versa', seats:3, score:50.8, prox:61.6, cov:99.6, t:0, det:85.0, detourKm:0.16, pickDist:0.19, drpDist:0.30, origin:'Rio Tajo, Guadalupe', dest:'UANL Ciudad Universitaria', color:'#3A8FDD', initials:'RJ', tags:['Bajo desvío','Dest exacto'] },
+    { id:'1157', name:'Felipe S.', time:'09:30', date:'Vie 1 May', vehicle:'Sedan · Chevrolet Aveo', seats:4, score:50.3, prox:70.6, cov:100, t:0, det:64.2, detourKm:0.53, pickDist:0.19, drpDist:0.16, origin:'Margaritones, Industrias del Vidrio, San Nicolás', dest:'Facultad Filosofía UANL', color:'#E8A020', initials:'FS', tags:['Alta proximidad','4 asientos'] },
+    { id:'1076', name:'Andrés Y.', time:'16:07', date:'Jue 30 Abr', vehicle:'Hatchback · VW Polo', seats:4, score:50.2, prox:70.6, cov:100, t:0, det:63.3, detourKm:0.79, pickDist:0.19, drpDist:0.16, origin:'Valle de Huinalá, Apodaca', dest:'FACPYA UANL', color:'#7F77DD', initials:'AY', tags:['4 asientos'] },
+    { id:'1176', name:'Daniela C.', time:'16:06', date:'Vie 1 May', vehicle:'Hatchback · Kia Rio', seats:1, score:49.0, prox:63.2, cov:100, t:0, det:70.8, detourKm:0.33, pickDist:0.19, drpDist:0.27, origin:'Arboledas de Corregidora, Guadalupe', dest:'FACPYA UANL', color:'#E24B4A', initials:'DC', tags:['1 asiento'] },
+  ]},
+  { label:'Ambiguous', pickup:'Av. Sendero y Av. de los Ángeles, San Nicolás', dropoff:'UANL Ciudad Universitaria', rejected:137, matches:[
+    { id:'1010', name:'Camila L.', time:'06:11', date:'Jue 30 Abr', vehicle:'Hatchback · Nissan March', seats:3, score:53.2, prox:59.3, cov:100, t:34.2, det:44.1, detourKm:2.21, pickDist:0.16, drpDist:0.39, origin:'Av. Rómulo Garza, San Nicolás', dest:'Santa Luz, General Escobedo', color:'#1D9E75', initials:'CL', tags:['Hora cercana'] },
+    { id:'1176', name:'Daniela C.', time:'16:06', date:'Vie 1 May', vehicle:'Hatchback · Kia Rio', seats:1, score:50.8, prox:66.8, cov:100, t:0, det:74.6, detourKm:0.25, pickDist:0.16, drpDist:0.25, origin:'Arboledas de Corregidora, Guadalupe', dest:'FACPYA UANL', color:'#E24B4A', initials:'DC', tags:['Bajo desvío'] },
+    { id:'1076', name:'Andrés Y.', time:'16:07', date:'Jue 30 Abr', vehicle:'Hatchback · VW Polo', seats:4, score:50.3, prox:75.9, cov:100, t:0, det:53.5, detourKm:1.27, pickDist:0.16, drpDist:0.12, origin:'Valle de Huinalá, Apodaca', dest:'FACPYA UANL', color:'#7F77DD', initials:'AY', tags:['Más próximo','4 asientos'] },
+  ]},
+  { label:'Backtracking trap ⚠️', pickup:'UANL Ciudad Universitaria', dropoff:'Av. Universidad y Av. Adolfo López Mateos', rejected:145, matches:[
+    { id:'1026', name:'Regina O.', time:'06:45', date:'Jue 30 Abr', vehicle:'Hatchback · Chevy Spark', seats:4, score:72.4, prox:64.0, cov:100, t:66.7, det:90.9, detourKm:0.04, pickDist:0.24, drpDist:0.21, origin:'Fco. Villa, Monterrey', dest:'Del Norte, Monterrey', color:'#1D9E75', initials:'RO', tags:['Hora exacta','Cero desvío','⬇️ dirección sur'] },
+    { id:'1170', name:'Andrea P.', time:'14:45', date:'Vie 1 May', vehicle:'Pickup · Ford Ranger', seats:2, score:51.6, prox:75.5, cov:100, t:0, det:62.1, detourKm:0.50, pickDist:0.08, drpDist:0.21, origin:'Calle Pedro de Alba, CU', dest:'H-E-B Los Morales', color:'#3A8FDD', initials:'AP', tags:['Muy cercano pickup','2 asientos'] },
+  ]},
+  { label:'Low coverage', pickup:'Cumbres, Av. Paseo de los Leones, Monterrey', dropoff:'Palacio de Gobierno, Centro MTY', rejected:93, matches:[
+    { id:'1038', name:'Itzel V.', time:'07:15', date:'Jue 30 Abr', vehicle:'Sedan · Nissan Sentra', seats:2, score:58.1, prox:11.2, cov:100, t:100, det:88.3, detourKm:0.17, pickDist:1.28, drpDist:0.96, origin:'Valle de Lincoln, NL', dest:'Tec de Monterrey', color:'#1D9E75', initials:'IV', tags:['Hora perfecta','Bajo desvío'] },
+    { id:'1020', name:'Ximena D.', time:'06:30', date:'Jue 30 Abr', vehicle:'Pickup · Toyota Hilux', seats:4, score:54.5, prox:36.3, cov:100, t:50.0, det:77.7, detourKm:0.35, pickDist:1.28, drpDist:0.22, origin:'Baja California, Monterrey', dest:'Palacio de Gobierno', color:'#3A8FDD', initials:'XD', tags:['Dest exacto','4 asientos'] },
+    { id:'1022', name:'Mariana Q.', time:'06:41', date:'Jue 30 Abr', vehicle:'Sedan · Chevrolet Aveo', seats:5, score:45.7, prox:3.9, cov:100, t:62.2, det:83.6, detourKm:0.28, pickDist:1.28, drpDist:3.05, origin:'Bosque de las Lomas, Mitras Pte', dest:'Fac. Economía UANL', color:'#E8A020', initials:'MQ', tags:['5 asientos'] },
+  ]},
+  { label:'High detour', pickup:'Pueblo Serena, García, NL', dropoff:'Tec de Monterrey, Distrito Tec', rejected:127, matches:[
+    { id:'1038', name:'Itzel V.', time:'07:15', date:'Jue 30 Abr', vehicle:'Sedan · Nissan Sentra', seats:2, score:68.9, prox:38.2, cov:100, t:100, det:80.0, detourKm:0.49, pickDist:1.75, drpDist:0.16, origin:'Valle de Lincoln, NL', dest:'Tec de Monterrey', color:'#1D9E75', initials:'IV', tags:['Hora perfecta','Dest exacto'] },
+    { id:'1022', name:'Mariana Q.', time:'06:41', date:'Jue 30 Abr', vehicle:'Sedan · Chevrolet Aveo', seats:5, score:39.7, prox:1.8, cov:100, t:62.2, det:53.0, detourKm:2.34, pickDist:1.75, drpDist:2.50, origin:'Bosque de las Lomas, Mitras Pte', dest:'Fac. Economía UANL', color:'#E8A020', initials:'MQ', tags:['5 asientos','Alto desvío'] },
+  ]},
+  { label:'Sin match válido', pickup:'UANL Ciudad Universitaria, San Nicolás', dropoff:'Pueblo Serena, García, NL', rejected:179, matches:[] },
+  { label:'Cumbres → Tec ⭐', pickup:'Cumbres, Paseo de los Leones', dropoff:'Tec de Monterrey, Distrito Tec', rejected:185, matches:[
+    { id:'1038', name:'Itzel V.', time:'07:15', date:'2026-04-30', vehicle:'SUV · Nissan Sentra', seats:2, score:82, prox:68, cov:100, t:82, det:99, detourKm:0.17, pickDist:1.28, drpDist:0.17, origin:'Valle de Lincoln, NL', dest:'Tec de Monterrey', color:'#1D9E75', initials:'IV', tags:['Hora perfecta','Cero desvío','100% cobertura'] },
+    { id:'1022', name:'Mariana Q.', time:'06:41', date:'2026-04-30', vehicle:'Sedan · Chevrolet Aveo', seats:5, score:31, prox:4, cov:100, t:62, det:84, detourKm:0.28, pickDist:1.28, drpDist:3.05, origin:'Bosque de las Lomas, Mitras Pte', dest:'Fac. Economía UANL', color:'#3A8FDD', initials:'MQ', tags:['5 asientos'] },
+    { id:'1020', name:'Ximena D.', time:'06:30', date:'2026-04-30', vehicle:'Pickup · Toyota Hilux', seats:4, score:24, prox:36, cov:52, t:50, det:78, detourKm:0.35, pickDist:1.28, drpDist:0.22, origin:'Baja California, Monterrey', dest:'Palacio de Gobierno', color:'#E8A020', initials:'XD', tags:['4 asientos'] },
+  ]},
+];
+
+const VICONS = {Hatchback:'🚙', Sedan:'🚗', Pickup:'🛻', SUV:'🚐'};
+let currentCase = 0;
+let selectedRoute = null;
+let trafficOn = false;
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('out');
+    setTimeout(() => document.getElementById('loader').remove(), 400);
+  }, 1400);
+  renderDriverScreen();
+  drawDriverMap();
+});
+
+// ── SCREEN SWITCH ─────────────────────────────────────────────────────────────
+function switchScreen(which) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + which).classList.add('active');
+  document.getElementById('nav-' + which).classList.add('active');
+}
+
+// ── RIDER SEARCH ──────────────────────────────────────────────────────────────
+
+function runSearch() {
+  const scroll = document.getElementById('results-scroll');
+  scroll.innerHTML = '<div class="empty-state"><div style="font-size:20px">⏳</div><div>Buscando conductores...</div></div>';
+  document.getElementById('result-count').style.display = 'none';
+
+  setTimeout(() => {
+    const c = CASES[currentCase];
+    if (!c.matches.length) {
+      scroll.innerHTML = `<div class="empty-state">
+        <div class="empty-icon">🚫</div>
+        <div>Sin matches válidos</div>
+        <div style="font-size:11px;margin-top:4px;color:var(--text3)">${c.rejected} rutas rechazadas por dirección inversa.<br>Intenta otro horario o destino.</div>
+      </div>`;
+      document.getElementById('result-count').style.display = 'none';
+      document.getElementById('map-content').innerHTML = '';
+      return;
+    }
+
+    document.getElementById('result-count').style.display = 'block';
+    document.getElementById('result-count').innerHTML = `<span>${c.matches.length}</span> conductores · <span style="color:var(--red)">${c.rejected}</span> rechazados (backtracking)`;
+
+    scroll.innerHTML = c.matches.map((m, i) => {
+      const sc = m.score;
+      const badgeCls = sc >= 55 ? '' : sc >= 40 ? 'mid' : 'low';
+      const vtype = m.vehicle.split(' ')[0];
+      const vicon = VICONS[vtype] || '🚗';
+      const delay = i * 60;
+      return `<div class="route-card" id="card-${m.id}" onclick="selectRoute(${i})" style="animation-delay:${delay}ms">
+        <div class="rc-header">
+          <div class="rc-rank"><span class="rank-n">${String(i+1).padStart(2,'0')}</span></div>
+          <div class="rc-score-badge ${badgeCls}">${sc} pts</div>
+        </div>
+        <div class="rc-driver">
+          <div class="rc-avatar" style="background:linear-gradient(135deg,${m.color}44,${m.color}22);color:${m.color};font-size:12px">${m.initials}</div>
+          <div class="rc-driver-info">
+            <div class="rc-driver-name">${m.name}</div>
+            <div class="rc-driver-sub">${vicon} ${m.vehicle} · ${m.seats} asientos · ${m.time}</div>
+          </div>
+        </div>
+        <div class="rc-route-path">
+          <div class="rc-path-row"><div class="rc-path-dot" style="background:var(--green)"></div>${m.origin}</div>
+          <div class="rc-path-row" style="color:var(--text3);font-size:10px;padding-left:14px">↓ ${(Math.random()*12+5).toFixed(1)} km</div>
+          <div class="rc-path-row"><div class="rc-path-dot" style="background:var(--red)"></div>${m.dest}</div>
+        </div>
+        <div class="rc-metrics">
+          <div class="rc-metric"><div class="rc-metric-val" style="color:#378ADD;font-size:12px">${m.prox}%</div><div class="rc-metric-label">Prox</div></div>
+          <div class="rc-metric"><div class="rc-metric-val" style="color:#1D9E75;font-size:12px">${m.cov}%</div><div class="rc-metric-label">Cob</div></div>
+          <div class="rc-metric"><div class="rc-metric-val" style="color:#E8A020;font-size:12px">${m.t}%</div><div class="rc-metric-label">Hora</div></div>
+          <div class="rc-metric"><div class="rc-metric-val" style="color:#7F77DD;font-size:12px">${m.detourKm}km</div><div class="rc-metric-label">Desvío</div></div>
+        </div>
+        <div class="rc-tag-row">
+          ${m.tags.map(t=>`<span class="rc-tag tag-green">${t}</span>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+
+    // Auto-select first
+    selectRoute(0);
+  }, 800);
+}
+
+// ── SELECT ROUTE & DRAW MAP ───────────────────────────────────────────────────
+let selectedIdx = 0;
+function selectRoute(idx) {
+  selectedIdx = idx;
+  const c = CASES[currentCase];
+  const m = c.matches[idx];
+  selectedRoute = m;
+
+  document.querySelectorAll('.route-card').forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById('card-' + m.id);
+  if (el) el.classList.add('selected');
+
+  document.getElementById('map-title').textContent = `${m.name} · Ruta ${m.id}`;
+  document.getElementById('map-sub').textContent = `${m.vehicle} · ${m.date} · Salida ${m.time} · Desvío ${m.detourKm} km`;
+
+  drawRiderMap(m, c);
+}
+
+function drawRiderMap(m, c) {
+  const container = document.getElementById('map-content');
+  const map = document.getElementById('fake-map');
+  const W = map.offsetWidth, H = map.offsetHeight;
+
+  // Generate a believable route path
+  const pts = generateRoutePath(W, H, m);
+  const svgLines = buildSVG(W, H, pts, m, c);
+  container.innerHTML = svgLines;
+
+  // Detail card
+  setTimeout(() => {
+    const old = document.querySelector('.map-detail');
+    if (old) old.remove();
+    const card = document.createElement('div');
+    card.className = 'map-detail';
+    card.innerHTML = `
+      <div class="md-title">${m.name} — Score ${m.score}</div>
+      ${[['Proximidad',m.prox,'#378ADD'],['Cobertura',m.cov,'#1D9E75'],['Hora',m.t,'#E8A020'],['Desvío',m.det,'#7F77DD']].map(([l,v,col])=>`
+      <div class="md-row">
+        <div class="md-label">${l}</div>
+        <div class="md-bar-bg"><div class="md-bar-fill" style="width:${v}%;background:${col}"></div></div>
+        <div class="md-val">${v}%</div>
+      </div>`).join('')}
+      <div class="md-score-big">
+        <div class="md-score-n">${m.score}</div>
+        <div class="md-score-l">score de compatibilidad</div>
+      </div>
+      <button class="accept-btn" onclick="acceptRide('${m.name}')">✓ Solicitar este viaje</button>
+      <button onclick="runExplainer(selectedIdx)" style="width:100%;padding:9px;margin-top:6px;background:transparent;border:1px solid var(--border2);border-radius:10px;color:var(--text2);font-family:var(--font);font-size:12px;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text2)'">🤖 Explicar por qué esta ruta ganó</button>
+      <div id="explainer-box-${m.id}" style="margin-top:8px;display:none"></div>
+    `;
+    map.appendChild(card);
+  }, 100);
+}
+
+function generateRoutePath(W, H, m) {
+  // Create a somewhat realistic-looking path
+  const startX = W * 0.15 + Math.random() * W * 0.1;
+  const startY = H * 0.55 + Math.random() * H * 0.1;
+  const endX = W * 0.65 + Math.random() * W * 0.15;
+  const endY = H * 0.2 + Math.random() * H * 0.1;
+  const pts = [[startX, startY]];
+  const steps = 8;
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    pts.push([
+      startX + (endX - startX) * t + (Math.random() - 0.5) * 60,
+      startY + (endY - startY) * t + (Math.random() - 0.5) * 40,
+    ]);
+  }
+  pts.push([endX, endY]);
+  return pts;
+}
+
+function buildSVG(W, H, pts, m, c) {
+  const pathD = pts.map((p,i) => `${i===0?'M':'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  // Pickup and dropoff positions (rider points, near but not on the route)
+  const pickPt = [pts[3][0] + 20, pts[3][1] + 25];
+  const dropPt = [pts[pts.length-3][0] - 15, pts[pts.length-3][1] - 20];
+
+  return `<svg width="${W}" height="${H}" style="position:absolute;inset:0">
+    <defs>
+      <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <!-- Road background -->
+    <path d="${pathD}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Route polyline (driver GPS track) -->
+    <path d="${pathD}" fill="none" stroke="${m.color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+      filter="url(#glow)" opacity="0.9"
+      stroke-dasharray="600" stroke-dashoffset="600" style="animation:drawRoute 1.2s ease forwards">
+    </path>
+    <!-- Origin marker (driver) -->
+    <circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="8" fill="${m.color}" opacity="0.9"/>
+    <circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="14" fill="${m.color}" opacity="0.15"/>
+    <text x="${pts[0][0]+16}" y="${pts[0][1]+4}" fill="${m.color}" font-size="11" font-family="DM Sans" font-weight="600">Origen</text>
+    <!-- Destination marker (driver) -->
+    <circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="8" fill="var(--red)" opacity="0.9"/>
+    <circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="14" fill="var(--red)" opacity="0.15"/>
+    <text x="${pts[pts.length-1][0]+16}" y="${pts[pts.length-1][1]+4}" fill="var(--red)" font-size="11" font-family="DM Sans" font-weight="600">Destino</text>
+    <!-- Pickup connector line (rider → route) -->
+    <line x1="${pickPt[0]}" y1="${pickPt[1]}" x2="${pts[3][0]}" y2="${pts[3][1]}" stroke="#378ADD" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7"/>
+    <!-- Dropoff connector -->
+    <line x1="${dropPt[0]}" y1="${dropPt[1]}" x2="${pts[pts.length-3][0]}" y2="${pts[pts.length-3][1]}" stroke="#378ADD" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7"/>
+    <!-- Pickup marker (rider) -->
+    <circle cx="${pickPt[0]}" cy="${pickPt[1]}" r="10" fill="#378ADD" opacity="0.9"/>
+    <text x="${pickPt[0]}" y="${pickPt[1]+4}" fill="#fff" font-size="10" font-family="DM Sans" font-weight="700" text-anchor="middle">P</text>
+    <text x="${pickPt[0]+16}" y="${pickPt[1]+4}" fill="#378ADD" font-size="10" font-family="DM Sans" font-weight="600">Pickup (${m.pickDist}km)</text>
+    <!-- Dropoff marker (rider) -->
+    <circle cx="${dropPt[0]}" cy="${dropPt[1]}" r="10" fill="#E24B4A" opacity="0.9"/>
+    <text x="${dropPt[0]}" y="${dropPt[1]+4}" fill="#fff" font-size="10" font-family="DM Sans" font-weight="700" text-anchor="middle">D</text>
+    <text x="${dropPt[0]+16}" y="${dropPt[1]+4}" fill="#E24B4A" font-size="10" font-family="DM Sans" font-weight="600">Dropoff (${m.drpDist}km)</text>
+    <!-- Some background roads -->
+    <line x1="0" y1="${H*0.4}" x2="${W}" y2="${H*0.4}" stroke="rgba(255,255,255,0.04)" stroke-width="2"/>
+    <line x1="0" y1="${H*0.7}" x2="${W}" y2="${H*0.7}" stroke="rgba(255,255,255,0.04)" stroke-width="2"/>
+    <line x1="${W*0.3}" y1="0" x2="${W*0.3}" y2="${H}" stroke="rgba(255,255,255,0.04)" stroke-width="2"/>
+    <line x1="${W*0.6}" y1="0" x2="${W*0.6}" y2="${H}" stroke="rgba(255,255,255,0.04)" stroke-width="2"/>
+    <style>
+      @keyframes drawRoute {
+        to { stroke-dashoffset: 0; }
+      }
+    </style>
+  </svg>`;
+}
+
+// ── TRAFFIC VISUAL ────────────────────────────────────────────────────────────
+function toggleTrafficVisual() {
+  trafficOn = !trafficOn;
+  const btn = document.getElementById('traffic-btn');
+  btn.classList.toggle('active', trafficOn);
+  const overlay = document.getElementById('traffic-overlays');
+  const map = document.getElementById('fake-map');
+  const W = map.offsetWidth, H = map.offsetHeight;
+
+  if (trafficOn) {
+    // Draw fake traffic overlay blobs
+    overlay.innerHTML = `<svg width="${W}" height="${H}" style="position:absolute;inset:0;pointer-events:none">
+      <rect x="${W*0.2}" y="${H*0.38}" width="${W*0.15}" height="6" rx="3" fill="#E24B4A" opacity="0.55"/>
+      <rect x="${W*0.4}" y="${H*0.38}" width="${W*0.08}" height="6" rx="3" fill="#E8A020" opacity="0.55"/>
+      <rect x="${W*0.55}" y="${H*0.38}" width="${W*0.12}" height="6" rx="3" fill="#1D9E75" opacity="0.55"/>
+      <rect x="${W*0.28}" y="${H*0.68}" width="${W*0.2}" height="6" rx="3" fill="#E24B4A" opacity="0.55"/>
+      <rect x="${W*0.29}" y="${H*0.0}" width="6" height="${H*0.2}" rx="3" fill="#E8A020" opacity="0.55"/>
+      <rect x="${W*0.29}" y="${H*0.22}" width="6" height="${H*0.16}" rx="3" fill="#1D9E75" opacity="0.55"/>
+      <text x="10" y="20" fill="#E24B4A" font-size="11" font-family="DM Sans" font-weight="600">🔴 Tráfico activo en tiempo real</text>
+    </svg>`;
+    showToast('🚦 Capa de tráfico activada — Google Maps Live');
+  } else {
+    overlay.innerHTML = '';
+    showToast('Tráfico desactivado');
+  }
+}
+
+// ── ACCEPT RIDE ───────────────────────────────────────────────────────────────
+function acceptRide(name) {
+  document.getElementById('accepted-text').textContent = `${name} aceptó tu solicitud. Recibirás una notificación cuando esté cerca.`;
+  document.getElementById('eta-n').textContent = Math.floor(Math.random()*8+3);
+  document.getElementById('accepted-overlay').classList.add('show');
+}
+
+// ── DRIVER SCREEN ─────────────────────────────────────────────────────────────
+const PASSENGERS = [
+  { name:'Miguel G.', pickup:'Av. Universidad y López Mateos, SN', dropoff:'UANL CU', detourKm:1.75, label:'1.75 km desvío', good:false, avatar:'MG', color:'#3A8FDD' },
+  { name:'Sofía R.', pickup:'Av. Sendero y de los Ángeles, SN', dropoff:'UANL CU', detourKm:0.53, label:'0.53 km desvío', good:true, avatar:'SR', color:'#1D9E75' },
+  { name:'Carlos T.', pickup:'Av. Rómulo Garza, SN', dropoff:'FACPYA UANL', detourKm:0.32, label:'0.32 km desvío', good:true, avatar:'CT', color:'#E8A020' },
+];
+
+function renderDriverScreen() {
+  const list = document.getElementById('driver-requests');
+  list.innerHTML = PASSENGERS.map((p,i) => `<div class="request-card" style="animation-delay:${i*80}ms">
+    <div class="rqc-header">
+      <div>
+        <div class="rqc-name">${p.name}</div>
+        <div class="rqc-sub">Solicitud hace ${i*2+1} min</div>
+      </div>
+      <div class="rqc-detour ${p.good?'good':''}">${p.label}</div>
+    </div>
+    <div class="rqc-trip">
+      📍 ${p.pickup}<br>
+      <span style="color:var(--text3)">→</span> 🎯 ${p.dropoff}
+    </div>
+    <div class="rqc-actions">
+      <button class="rqc-btn accept" onclick="driverAccept(${i})">✓ Aceptar</button>
+      <button class="rqc-btn decline" onclick="driverDecline(${i})">✕ Rechazar</button>
+    </div>
+  </div>`).join('');
+}
+
+function driverAccept(i) {
+  showToast(`✓ Pasajero aceptado — ${PASSENGERS[i].name}`);
+  const cards = document.querySelectorAll('.request-card');
+  cards[i].style.opacity = '0.4';
+  cards[i].style.pointerEvents = 'none';
+  const badge = document.getElementById('req-badge');
+  const n = parseInt(badge.textContent) - 1;
+  badge.textContent = n + ' nuevas';
+}
+
+function driverDecline(i) {
+  const cards = document.querySelectorAll('.request-card');
+  cards[i].style.opacity = '0';
+  setTimeout(() => cards[i].remove(), 300);
+  showToast('Solicitud rechazada');
+}
+
+function drawDriverMap() {
+  // Esperar a que Leaflet cargue (ya inició en window.load)
+  if (!leafletLoaded) {
+    setTimeout(drawDriverMap, 300);
+    return;
+  }
+
+  const container = document.getElementById('driver-leaflet-map');
+  if (!container) return;
+
+  // Ruta del conductor: 1038 Itzel V. — Valle de Lincoln → Tec de Monterrey
+  const driverRoute = WAYPOINTS['1038'];
+  if (!driverRoute) return;
+  const wps = driverRoute.wps;
+
+  // Inicializar mapa conductor si no existe
+  if (!window.driverLeafletMap) {
+    window.driverLeafletMap = L.map(container, {
+      center: [25.720, -100.390],
+      zoom: 12,
+      zoomControl: true,
+      attributionControl: false,
+    });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd', maxZoom: 19,
+    }).addTo(window.driverLeafletMap);
+  }
+
+  const dMap = window.driverLeafletMap;
+
+  // Limpiar capas anteriores excepto el tile layer
+  dMap.eachLayer(layer => { if (!(layer instanceof L.TileLayer)) dMap.removeLayer(layer); });
+
+  const latlngs = wps.map(p => [p[0], p[1]]);
+
+  // Polilínea de la ruta del conductor — verde gruesa
+  L.polyline(latlngs, { color: '#1D9E75', weight: 5, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(dMap);
+
+  // Marker origen conductor
+  L.circleMarker(latlngs[0], { radius: 8, color: '#fff', weight: 2, fillColor: '#1D9E75', fillOpacity: 1 })
+    .addTo(dMap).bindTooltip('Tu origen · Valle de Lincoln', { permanent: false });
+
+  // Marker destino conductor
+  L.circleMarker(latlngs[latlngs.length - 1], { radius: 8, color: '#fff', weight: 2, fillColor: '#E24B4A', fillOpacity: 1 })
+    .addTo(dMap).bindTooltip('Tu destino · Tec de Monterrey', { permanent: false });
+
+  // Car icon en punto medio de la ruta (posición actual simulada)
+  const midIdx = Math.floor(latlngs.length * 0.35);
+  L.marker(latlngs[midIdx], {
+    icon: L.divIcon({
+      className: '',
+      html: '<div style="font-size:22px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))">🚗</div>',
+      iconSize: [28, 28], iconAnchor: [14, 14],
+    })
+  }).addTo(dMap).bindTooltip('Tú · En camino', { permanent: false });
+
+  // 3 pasajeros en posiciones reales de la polilínea
+  const riders = [
+    { initials: 'MG', color: '#378ADD', posRatio: 0.38, label: 'María G. · Pickup en ruta' },
+    { initials: 'SR', color: '#1D9E75', posRatio: 0.58, label: 'Sofía R. · Pickup en ruta' },
+    { initials: 'CT', color: '#E8A020', posRatio: 0.75, label: 'Carlos T. · Pickup en ruta' },
+  ];
+
+  riders.forEach(r => {
+    const idx = Math.floor(latlngs.length * r.posRatio);
+    const pt = latlngs[idx];
+    // Offset lateral para que no queden encima de la línea
+    const offsetLat = pt[0] + 0.003;
+    const offsetLng = pt[1] + 0.002;
+    L.marker([offsetLat, offsetLng], {
+      icon: L.divIcon({
+        className: '',
+        html: `<div style="width:28px;height:28px;border-radius:50%;background:${r.color};border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;font-family:DM Sans,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.5)">${r.initials}</div>`,
+        iconSize: [28, 28], iconAnchor: [14, 14],
+      })
+    }).addTo(dMap).bindTooltip(r.label, { permanent: false });
+
+    // Línea punteada del pasajero a la ruta
+    L.polyline([[offsetLat, offsetLng], pt], {
+      color: r.color, weight: 1.5, dashArray: '4 3', opacity: 0.7
+    }).addTo(dMap);
+  });
+
+  // Ajustar vista para mostrar toda la ruta
+  const bounds = L.latLngBounds(latlngs);
+  dMap.fitBounds(bounds, { padding: [40, 40] });
+
+  setTimeout(() => dMap.invalidateSize(), 100);
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LOCATION AUTOCOMPLETE + DATE/TIME — datos reales del dataset
+// ═══════════════════════════════════════════════════════════════════════════
+const DB_LOCATIONS=[{"a":"11A. Calle, Miguel Alemán, Monterrey, Nuevo Leon, Mexico","lat":25.71743,"lng":-100.22335},{"a":"15 de Agosto, El Roble, San Nicolás de los Garza, Nuevo Leon, Mexico","lat":25.74131,"lng":-100.3069},{"a":"24 de Septiembre, Dieciocho de Octubre, 66064 Ciudad General Escobedo, Nuevo León, México","lat":25.79972,"lng":-100.40217},{"a":"65583 Parque Tecnológico Monterrey, N.L., México","lat":25.87957,"lng":-100.23736},{"a":"7-Eleven Union Y Roma, De Mayorca SM Colonia: LT Apodaca, Parque Industrial Escobedo, Gene","lat":25.79533,"lng":-100.34628},{"a":"Acuity Brands Lighting (GPF), Kalos, Guadalupe, Nuevo Leon, Mexico","lat":25.66952,"lng":-100.15137},{"a":"Aeropuerto Internacional de Monterrey (MTY), 66600 Ciudad Apodaca, Nuevo León, México","lat":25.77509,"lng":-100.11213},{"a":"Aeropuerto Internacional de Monterrey (MTY), Carretera Miguel Alemán, Ciudad Apodaca, Nuev","lat":25.77586,"lng":-100.11226},{"a":"Aeropuerto del Norte, Nuevo Leon, Mexico","lat":25.86215,"lng":-100.23607},{"a":"AlEn CIID, Díaz Ordaz, Sin Nombre de Colonia, Monterrey, Nuevo Leon, Mexico","lat":25.67432,"lng":-100.43783},{"a":"Alamey, Del Norte, Monterrey, Nuevo Leon, Mexico","lat":25.71236,"lng":-100.30457},{"a":"Alejandro Dumas, Santa Cecilia, 66636 Ciudad Apodaca, Nuevo León, México","lat":25.77238,"lng":-100.23849},{"a":"Almería, Nuevo Leon, Mexico","lat":25.76451,"lng":-100.13347},{"a":"Altavista Sur, Monterrey, N.L., México","lat":25.63922,"lng":-100.29088},{"a":"Amapola, Los Amarantos, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.81768,"lng":-100.25482},{"a":"Américo Leal Villarreal, Ciudad San Marcos Sector Pioneros, Sin Nombre de Colonia, General","lat":25.79602,"lng":-100.40925},{"a":"Anacleto Zapata, Granjitas de La Silla, Guadalupe, Nuevo León, México","lat":25.66076,"lng":-100.24052},{"a":"Antonio M. Ojeda, Guadalupe Chávez, Guadalupe, Nuevo Leon, Mexico","lat":25.66179,"lng":-100.22496},{"a":"Apodaca San Nicolas, Joyas de Anahuac, Ciudad General Escobedo, Nuevo León, México","lat":25.76941,"lng":-100.29338},{"a":"Arboleda, Avenida del Roble, Valle del Campestre, San Pedro Garza García, Nuevo Leon, Mexi","lat":25.64936,"lng":-100.35639},{"a":"Argentina, América Unida, Juárez, Nuevo Leon, Mexico","lat":25.64704,"lng":-100.14017},{"a":"Aria, 66606 Ex-Hacienda Santa Rosa, Nuevo León, México","lat":25.80954,"lng":-100.20894},{"a":"Aristóteles, Kalos, 66603 Ciudad Apodaca, Nuevo León, México","lat":25.76597,"lng":-100.19325},{"a":"Av Abraham Lincoln S/N, Santa María, 66023 Nuevo León, México","lat":25.7871,"lng":-100.48552},{"a":"Av Lic Manuel Ordóñez Pte, Centro, Ciudad Santa Catarina, N.L., México","lat":25.67376,"lng":-100.46498},{"a":"Av Maestro Israel Cavazos Garza, Rincón de La Sierra, Guadalupe, Nuevo León, México","lat":25.64034,"lng":-100.19596},{"a":"Av. 2 de Octubre, Protexa Industrial, Ciudad Santa Catarina, Nuevo León, México","lat":25.67517,"lng":-100.44142},{"a":"Av. América #100, Col Residencial Amberes, Ciudad Apodaca, Nuevo León, México","lat":25.80696,"lng":-100.22154},{"a":"Av. Bosque de las Lomas, 66024 Mitras Poniente, Nuevo León, México","lat":25.76974,"lng":-100.42825},{"a":"Av. Cerro de la Silla, Pilares, 65515 Los Pilares, Nuevo León, México","lat":25.92228,"lng":-100.24259},{"a":"Av. Concordia","lat":25.78457,"lng":-100.25844},{"a":"Av. Concordia, esq, Ciudad Apodaca, Nuevo León, México","lat":25.76863,"lng":-100.19881},{"a":"Av. Corregidora, Casco Urbano, San Pedro Garza García, Nuevo León, México","lat":25.66621,"lng":-100.40394},{"a":"Av. Cristóbal Colón, Sarabia, Monterrey, Nuevo León, México","lat":25.68604,"lng":-100.31202},{"a":"Av. Ignacio Morones Prieto, Zona Los Sauces, 66238 San Pedro Garza García, Nuevo León, Méx","lat":25.66564,"lng":-100.41411},{"a":"Av. Laderas, Ciudad General Escobedo, Nuevo León, México","lat":25.84097,"lng":-100.40751},{"a":"Av. Manuel Gómez Morín 955-Planta BajaZona, Santa Barbara, 66273 San Pedro Garza García, N","lat":25.64501,"lng":-100.35919},{"a":"Av. Miguel Alemán Km. 18-#, Centro, 66603 Ciudad Apodaca, Nuevo León, México","lat":25.76402,"lng":-100.18987},{"a":"Av. Minería, Las Pedreras (Fomerrey 106), 64235 Monterrey, Nuevo León, México","lat":25.74901,"lng":-100.34308},{"a":"Av. Rómulo Garza, Sin Nombre de Colonia, 66490 San Nicolás de los Garza, Nuevo León, Méxic","lat":25.71901,"lng":-100.24703},{"a":"Av. Sendero y Av. de los Ángeles, San Nicolás de los Garza, Nuevo León","lat":25.70975,"lng":-100.27502},{"a":"Av. Sendero y de los Ángeles, SN","lat":25.70975,"lng":-100.27502},{"a":"Av. Universidad y Av. Adolfo López Mateos, San Nicolás de los Garza, Nuevo León","lat":25.71548,"lng":-100.28035},{"a":"Av. Universidad y López Mateos, SN","lat":25.71548,"lng":-100.28035},{"a":"Av.acapulco, La Fe, Guadalupe, Nuevo León, México","lat":25.72384,"lng":-100.20298},{"a":"Avant Santé, Avenida Lázaro Cárdenas, Residencial San Agustín 1er Sector, San Pedro Garza ","lat":25.65472,"lng":-100.33935},{"a":"Avenida Alfonso Reyes, Empleados de la Sfeo, 64765 Monterrey, N.L., México","lat":25.62986,"lng":-100.30291},{"a":"Avenida Batallón de San Patricio, 66260 San Pedro Garza García, N.L., México","lat":25.64829,"lng":-100.33267},{"a":"Avenida Churubusco, Del Norte, Monterrey, Nuevo Leon, Mexico","lat":25.70701,"lng":-100.26881},{"a":"Avenida Corregidora Norte, Centro, 66200 San Pedro Garza García, N.L., México","lat":25.66618,"lng":-100.40395},{"a":"Avenida Corregidora Norte, San Pedro Garza García, N.L., México","lat":25.66701,"lng":-100.40307},{"a":"Avenida Francisco I Madero Poniente, Centro, 64000 Monterrey, N.L., México","lat":25.68429,"lng":-100.32002},{"a":"Avenida Galaxia, Valle de las Palmas Tercer Sector, Ciudad Apodaca, N.L., México","lat":25.78759,"lng":-100.26654},{"a":"Avenida General Lázaro Cárdenas, 66260 San Pedro Garza García, N.L., México","lat":25.64922,"lng":-100.33087},{"a":"Avenida Hacienda San Angel, Hacienda el Palmar, Santa Catarina, Nuevo Leon, Mexico","lat":25.70617,"lng":-100.50684},{"a":"Avenida Isidro Sepúlveda Martínez, Hacienda Santa Fe, Ciudad Apodaca, N.L., México","lat":25.7366,"lng":-100.20833},{"a":"Avenida José Calderón A, La Barrica, 66189 Ciudad Santa Catarina, N.L., México","lat":25.66254,"lng":-100.42324},{"a":"Avenida Licenciado Ricardo Margáin Zozaya, Parque Corporativo Santa Engracia, 66273 San Pe","lat":25.64772,"lng":-100.35357},{"a":"Avenida Morones Prieto, Independencia, Monterrey, Nuevo Leon, Mexico","lat":25.66154,"lng":-100.30858},{"a":"Avenida Villa Corona, Mitras Poniente Sector Jordan, 66023 Mitras Poniente, N.L., México","lat":25.77796,"lng":-100.4315},{"a":"Avenida de La Zanja, Villa de San Miguel, Guadalupe, N.L., México","lat":25.71014,"lng":-100.20998},{"a":"Avenida de las Flores, Paseo de las Flores, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.75659,"lng":-100.13276},{"a":"Avenida de los Insurgentes, La Escondida, 64630 Monterrey, N.L., México","lat":25.68098,"lng":-100.3618},{"a":"Avenida los Parques, Los Parques Residencial, Los Parques, Nuevo Leon, Mexico","lat":25.79004,"lng":-100.46829},{"a":"Avenida los Rectores, Ciudad Universitaria, 66455 San Nicolás de los Garza, N.L., México","lat":25.7285,"lng":-100.31111},{"a":"BH, Boulevard Antonio L. Rodríguez SM Torre, Col. Privada, Santa María, Monterrey, Nuevo L","lat":25.67006,"lng":-100.37426},{"a":"BYDSA Botanas y Derivados Sucursal Escobedo, Catalina, Gerardo Villarreal, Col. Nueva Espe","lat":25.81451,"lng":-100.29272},{"a":"Banco BASE, Arquitecto Pedro Ramírez Vázquez, Colonia Valle Oriente, San Pedro Garza Garcí","lat":25.64175,"lng":-100.31927},{"a":"Bello Amanecer, Nuevo Leon, Mexico","lat":25.69803,"lng":-100.13541},{"a":"Blvrd San Francisco, Sin Nombre de Colonia, Ciudad Apodaca, Nuevo León, México","lat":25.76863,"lng":-100.19899},{"a":"Bosque de los Alpes, Villas de Alcalá, 65580 Real del Sol, Nuevo León, México","lat":25.92306,"lng":-100.1853},{"a":"Boulevard Profesor Humberto Ramos Lozano, 66614 Santa Rosa, N.L., México","lat":25.82623,"lng":-100.2275},{"a":"Boulevard Sofía, Parque Corporativo Santa Engracia, 66273 San Pedro Garza García, N.L., Me","lat":25.64848,"lng":-100.35521},{"a":"Brembo Escobedo Planta Calipers, General, Nuevo Leon, Mexico","lat":25.83374,"lng":-100.26865},{"a":"C. Geranio, Santa María Sector A, Guadalupe, Nuevo León, México","lat":25.65246,"lng":-100.19767},{"a":"C. Península de Baja California, Monterrey, Nuevo León, México","lat":25.77414,"lng":-100.41734},{"a":"C. San Pedro, San Francisco, Ciudad Santa Catarina, Nuevo León, México","lat":25.69573,"lng":-100.46686},{"a":"CEOX, Cándido Aguilar, Conductores Infonavit, Constituyentes de Queretaro 1er Sector, San ","lat":25.71642,"lng":-100.25075},{"a":"CGA Metalmasters, Avenida Maestro Israel Cavazos Garza, Rincón de La Sierra, Guadalupe, Nu","lat":25.63961,"lng":-100.19658},{"a":"CHN Hotel Monterrey Centro, Pino Suárez, Centro, 64000 Monterrey, N.L., Mexico","lat":25.66664,"lng":-100.32015},{"a":"CONALEP Nuevo León, Avenida Oscar Arizpe, Industrias del Vidrio 3er Sector, San Nicolás de","lat":25.70886,"lng":-100.25528},{"a":"Calle 10a. Poniente, Miguel Alemán, 66470 San Nicolás de los Garza, N.L., México","lat":25.71746,"lng":-100.22449},{"a":"Calle 2 de Abril","lat":25.65914,"lng":-100.31267},{"a":"Calle Albañiles, Buenos Aires, 64800 Monterrey, N.L., México","lat":25.66778,"lng":-100.27212},{"a":"Calle Albino Espinosa Poniente, Centro, Monterrey, N.L., México","lat":25.67902,"lng":-100.32466},{"a":"Calle Antas, Privada Almeria, 66626 Ciudad Apodaca, N.L., México","lat":25.76388,"lng":-100.13389},{"a":"Calle Anzures, Riberas de la Silla, 67116 Guadalupe, N.L., México","lat":25.69251,"lng":-100.19222},{"a":"Calle Armando Garza González, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.7316,"lng":-100.1846},{"a":"Calle Artículo, Unidad Laboral 2 Sec, San Nicolás de los Garza, N.L., México","lat":25.74149,"lng":-100.24734},{"a":"Calle Bombay, Residencial Mandara, 66023 Los Parques, N.L., México","lat":25.78694,"lng":-100.47006},{"a":"Calle Bosque, Arboledas de Corregidora, 67123 Guadalupe, N.L., México","lat":25.68515,"lng":-100.26024},{"a":"Calle Camelia, Jardínes de Santa Catarina, 66362 Ciudad Santa Catarina, N.L., México","lat":25.67755,"lng":-100.46701},{"a":"Calle Chimalpopoca, Cañada Brasil, Santa Catarina, Nuevo Leon, Mexico","lat":25.69127,"lng":-100.42366},{"a":"Calle Clarín, Fomerrey 112 (San Bernabe 9), 64105 Monterrey, N.L., México","lat":25.76676,"lng":-100.37491},{"a":"Calle Cruz de Malta, Los Pinos Primer Sector, Ciudad Apodaca, N.L., México","lat":25.77097,"lng":-100.25046},{"a":"Calle Cumbre Escondida, Cumbrescondido, 64366 Monterrey, N.L., México","lat":25.72379,"lng":-100.38142},{"a":"Calle Cumbres de La Paz, Cumbres Andara, 66036 Mitras Poniente, N.L., Mexico","lat":25.77412,"lng":-100.45662},{"a":"Calle Divertimiento, Portales de Lincoln, García, N.L., México","lat":25.82404,"lng":-100.54156},{"a":"Calle División del Norte, San Pedro, 66210 San Pedro Garza García, N.L., México","lat":25.68301,"lng":-100.4114},{"a":"Calle Emily Dickinson, Cumbres de Santa Catarina Tercer Sector, Ciudad Santa Catarina, N.L","lat":25.67748,"lng":-100.48604},{"a":"Calle Fray Toribio de Benavente, El Roble Segundo Sector, 66450 San Nicolás de los Garza, ","lat":25.74392,"lng":-100.30466},{"a":"Calle Físicos, Tecnológico, Monterrey, N.L., México","lat":25.64918,"lng":-100.29636},{"a":"Calle Gardenia, 23 de Noviembre, 67182 Guadalupe, N.L., México","lat":25.654,"lng":-100.21943},{"a":"Calle George Washington Oriente, Centro, 64000 Monterrey, N.L., Mexico","lat":25.67393,"lng":-100.30829},{"a":"Calle George Washington Oriente, Centro, 64000 Monterrey, N.L., México","lat":25.67415,"lng":-100.31124},{"a":"Calle Guernica, Praderas Segundo Sector, 66635 Ciudad Apodaca, N.L., México","lat":25.77047,"lng":-100.25697},{"a":"Calle Hacienda Almería, Hacienda Santa Isabel, 66612 Ciudad Apodaca, N.L., México","lat":25.78874,"lng":-100.24572},{"a":"Calle Jamaica, Vista Hermosa, 64620 Monterrey, N.L., México","lat":25.69325,"lng":-100.35534},{"a":"Calle Licenciado José Justo Corro, Talleres, 64420 Monterrey, N.L., México","lat":25.69434,"lng":-100.33561},{"a":"Calle Madagascar, Laderas del Mirador Segundo Sector, 64765 Monterrey, N.L., México","lat":25.63051,"lng":-100.30461},{"a":"Calle Mariano Matamoros Poniente, Centro, Monterrey, N.L., México","lat":25.67027,"lng":-100.31842},{"a":"Calle Miguel Hidalgo y Costilla Poniente, Centro, 64000 Monterrey, N.L., México","lat":25.67015,"lng":-100.32999},{"a":"Calle Mirlo, Paraje San José Sector Las Aves, 66023 Parque Industrial Ciudad Mitras, N.L.,","lat":25.79906,"lng":-100.43406},{"a":"Calle Pedro de Alba, Ciudad Universitaria, 66455 San Nicolás de los Garza, N.L., México","lat":25.72391,"lng":-100.31417},{"a":"Calle Poniente, Adolfo López Mateos, 66360 Ciudad Santa Catarina, N.L., Mexico","lat":25.69009,"lng":-100.45282},{"a":"Calle Profesor Miguel F Martínez, Fomerrey, 66073 Ciudad General Escobedo, N.L., México","lat":25.78745,"lng":-100.32778},{"a":"Calle Profesora Griselda Ruiz Ramos, Prados del Sol, 66365 Ciudad Santa Catarina, N.L., Mé","lat":25.68976,"lng":-100.43422},{"a":"Calle Río Camarón, Privadas de Santa Rosa, 66610 Prados de Santa Rosa, Nuevo León, México","lat":25.80604,"lng":-100.2262},{"a":"Calle San Gabriel, California, 66055 Ciudad General Escobedo, N.L., México","lat":25.77208,"lng":-100.31597},{"a":"Calle Secretaría del Trabajo, Fomerrey, 66073 Ciudad General Escobedo, N.L., México","lat":25.77877,"lng":-100.33005},{"a":"Calle Tikal, Lomas de Anáhuac, 64260 Monterrey, N.L., México","lat":25.7349,"lng":-100.31957},{"a":"Calle Tlatilco, Valle de Huinalá Segundo Sector, 66634 Ciudad Apodaca, N.L., México","lat":25.74149,"lng":-100.1983},{"a":"Calle Valle de San Juan, 67266 Ciudad Benito Juárez, N.L., México","lat":25.6283,"lng":-100.10868},{"a":"Calle Vanegas, Centro, 64460 Monterrey, N.L., México","lat":25.70234,"lng":-100.34438},{"a":"Calle Villa Amanecer, Villa Alborada, 67266 Ciudad Benito Juárez, N.L., México","lat":25.62782,"lng":-100.11268},{"a":"Calle Villas de Turquía, Villas de Escobedo, 66056 Ciudad General Escobedo, N.L., México","lat":25.78621,"lng":-100.3125},{"a":"Calle Washington, Centro, Monterrey, Nuevo Leon, Mexico","lat":25.67407,"lng":-100.3102},{"a":"Calle de la Cima, Los Altos, Monterrey, Nuevo León, México","lat":25.71399,"lng":-100.37304},{"a":"Calle del Bosque, Las Lomas Sector Jardínes, 66024 Mitras Poniente, N.L., Mexico","lat":25.76718,"lng":-100.43688},{"a":"Camino Real, Guadalupe, Nuevo Leon, Mexico","lat":25.66229,"lng":-100.22766},{"a":"Cantoral, Roberto Cantoral, Pesquería, Nuevo Leon, Mexico","lat":25.75279,"lng":-100.10188},{"a":"Cardenales, Valle de Santo Domingo 1er Sector, 66438 San Nicolás de los Garza, Nuevo León,","lat":25.75302,"lng":-100.26337},{"a":"Cataluña 511 A, 66580 El Jaral, Nuevo León, México","lat":25.85604,"lng":-100.31305},{"a":"Cedis soriana secos, Salinas Victoria, Nuevo Leon, Mexico","lat":25.90018,"lng":-100.25355},{"a":"Centro, Monterrey, Nuevo Leon, Mexico","lat":25.67801,"lng":-100.31306},{"a":"Cerrada Lila Sur, Cerradas Magenta, 66632 Ciudad Apodaca, N.L., México","lat":25.75648,"lng":-100.23038},{"a":"Chroma San Pedro, Santa Engracia Margain, Zona Santa Engracia, Monterrey, Nuevo Leon, Mexi","lat":25.65256,"lng":-100.35276},{"a":"Circuito Héctor Benavides, Ciudad San Marcos Segundo Sector, 66064 Ciudad General Escobedo","lat":25.80183,"lng":-100.40812},{"a":"Ciudad Universitaria, 66455 San Nicolás de los Garza, N.L., México","lat":25.72332,"lng":-100.31411},{"a":"Ciudad Universitaria, San Nicolás de los Garza, Nuevo Leon, Mexico","lat":25.72717,"lng":-100.31155},{"a":"Clinica 32 Imss, Calle Jiménez, Centro de Guadalupe, Guadalupe, Nuevo Leon, Mexico","lat":25.67507,"lng":-100.26629},{"a":"Clinica, Calle Benito Juarez, Iturbide, San Nicolás de los Garza, Nuevo Leon, Mexico","lat":25.75307,"lng":-100.29897},{"a":"CocaCola CEDIS Sta. Catarina, Las Américas, Santa Catarina, Nuevo Leon, Mexico","lat":25.70756,"lng":-100.49314},{"a":"Comunidad de Aprendizaje Nezaldi, 16 de Septiembre, Huasteca Real, Santa Catarina, Nuevo L","lat":25.65744,"lng":-100.43714},{"a":"Criolita, Parque la Talaverna, San Nicolás de los Garza, Nuevo Leon, Mexico","lat":25.71326,"lng":-100.23495},{"a":"Cumbres Antares, Prolongacion Ruiz Cortinez, Cumbres Antares, Monterrey, Nuevo Leon, Mexic","lat":25.75896,"lng":-100.40699},{"a":"Cumbres San Patricio, Mitras Poniente, Nuevo Leon, Mexico","lat":25.75935,"lng":-100.4333},{"a":"Cumbres residential, Av. Paseo de los Leones, Monterrey, Nuevo León","lat":25.745,"lng":-100.395},{"a":"Cumbres, Paseo de los Leones","lat":25.745,"lng":-100.395},{"a":"Céntrika Victoria, Centrika, Monterrey, Nuevo Leon, Mexico","lat":25.69687,"lng":-100.30359},{"a":"Danfos, Ciudad Apodaca, N.L., México","lat":25.75562,"lng":-100.19887},{"a":"DeAcero Alambres Monterrey, Avenida Manuel Ordoñez, El Lechugal, Santa Catarina, Nuevo Leo","lat":25.67427,"lng":-100.44532},{"a":"Deacero, Avenida Lázaro Cárdenas, Zona Loma Larga Oriente, San Pedro Garza García, Nuevo L","lat":25.64907,"lng":-100.32888},{"a":"Delta Libbey, Avenida José Ángel Conchello, Sin Nombre de Colonia, Monterrey, Nuevo Leon, ","lat":25.69626,"lng":-100.2989},{"a":"Delta Transformadores, S.A. de C.V., Avenida Constituyentes de Nuevo León, Los Fresnos, Mo","lat":25.69401,"lng":-100.26217},{"a":"Denso, Avenida Parque Industrial Monterrey, Monterrey, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.77182,"lng":-100.16745},{"a":"Eje Metropolitano, Centro de Guadalupe, 67144 Guadalupe, Nuevo León, México","lat":25.67956,"lng":-100.25044},{"a":"El Surtidor del Tapicero, Calle Ruperto Martínez Oriente, Centro, Monterrey, Nuevo Leon, M","lat":25.67643,"lng":-100.31038},{"a":"Elotes Galaxia, Flor de Liz, Valle de Las Palmas I, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.78727,"lng":-100.26669},{"a":"Eloy Cavazos, Rincón de La Sierra, Guadalupe, Nuevo Leon, Mexico","lat":25.65061,"lng":-100.19499},{"a":"Estacion San Bernabé, Calle Julio Camelo, Valle de Santa Lucía, Monterrey, Nuevo Leon, Mex","lat":25.74847,"lng":-100.36165},{"a":"Estación Eloy Cavazos, Centro de Guadalupe, Guadalupe, Nuevo Leon, Mexico","lat":25.68031,"lng":-100.26426},{"a":"Estación Mitras, Central, Monterrey, Nuevo Leon, Mexico","lat":25.70599,"lng":-100.34249},{"a":"Estatuto Jurídico, Burócratas del Estado, Monterrey, Nuevo Leon, Mexico","lat":25.70901,"lng":-100.36638},{"a":"Experfeet Corporativo, Venustiano Carranza Sur, Maria Luisa, Centro, Monterrey, Nuevo Leon","lat":25.67111,"lng":-100.33343},{"a":"Exposición, Guadalupe, Nuevo Leon, Mexico","lat":25.67681,"lng":-100.2383},{"a":"FACDYC - Facultad de Derecho y Criminología, Niños Héroes, Ciudad Universitaria, San Nicol","lat":25.72574,"lng":-100.31036},{"a":"FACPYA Facultad de Contaduría Pública y Administración, Facultad de Contaduría Pública y A","lat":25.72828,"lng":-100.30836},{"a":"FACPYA Facultad de Contaduría Pública y Administración, Niños Héroes, Sin Nombre de Coloni","lat":25.72828,"lng":-100.30836},{"a":"FARQ - Facultad de Arquitectura, Pedro de Alba, Niños Héroes, Ciudad Universitaria, San Ni","lat":25.72483,"lng":-100.31254},{"a":"FIME - Facultad de Ingeniería Mecánica y Eléctrica, Pedro de Alba, Niños Héroes, Ciudad Un","lat":25.72483,"lng":-100.3133},{"a":"Facultad de Arquitectura, Av, Pedro de Alba s/n, Niños Héroes, Ciudad Universitaria, 66455","lat":25.72483,"lng":-100.31254},{"a":"Facultad de Artes Visuales Uanl, Trieste, Monterrey, Nuevo Leon, Mexico","lat":25.61304,"lng":-100.27846},{"a":"Facultad de Ciencias Quimicas, Ciudad Universitaria, San Nicolás de los Garza, Nuevo León,","lat":25.72354,"lng":-100.31576},{"a":"Facultad de Ciencias Químicas UANL, Ciudad Universitaria, San Nicolás de los Garza, Nuevo ","lat":25.72392,"lng":-100.3155},{"a":"Facultad de Economía UANL, Avenida Lázaro Cárdenas, Las Torres, Monterrey, Nuevo Leon, Mex","lat":25.61395,"lng":-100.27747},{"a":"Facultad de Medicina de la UANL, Av. Dr. José Eleuterio González, Mitras Centro, Monterrey","lat":25.68959,"lng":-100.3488},{"a":"Facultad de Odontología, Doctor Eduardo Aguirre Pequeño, Mitras Centro, Monterrey, Nuevo L","lat":25.69153,"lng":-100.34755},{"a":"Facultad de Psicología UANL, Dr. Carlos Canseco, Mitras Centro, 64460 Monterrey, N.L., Mex","lat":25.6936,"lng":-100.34723},{"a":"Faculty of Mechanical and Electrical Engineering UANL, Pedro de Alba SN, Niños Héroes, Ciu","lat":25.72483,"lng":-100.3133},{"a":"Faisán Dorado, Los Faisanes Sector El Dorado, Guadalupe, Nuevo Leon, Mexico","lat":25.68674,"lng":-100.17598},{"a":"Fashion Drive Mty, Avenida Diego Rivera, Zona San Agustín, San Pedro Garza García, Nuevo L","lat":25.65146,"lng":-100.33452},{"a":"Fraccionamiento Lomas Del Rey, Lomas del Rey, Guadalupe, Nuevo Leon, Mexico","lat":25.64104,"lng":-100.2032},{"a":"Fresko Cumbres, Avenida Paseo de los Leones, Cumbres Mediterráneo, Monterrey, Nuevo Leon, ","lat":25.73216,"lng":-100.40115},{"a":"Fundiciones, 67140 Guadalupe, Nuevo León, México","lat":25.67739,"lng":-100.27285},{"a":"GA DIESEL PARTS TRACTOPARTES Y REFACCIONES, Lázaro Cárdenas, Monterrey, Nuevo Leon, Mexico","lat":25.79166,"lng":-100.29305},{"a":"GE Toshiba Turbine Components de México, Centro De General Zuazua Centro De General, Zuazu","lat":25.89235,"lng":-100.22708},{"a":"Galerías Monterrey, Avenida Insurgentes, Vista Hermosa, Monterrey, Nuevo Leon, Mexico","lat":25.68174,"lng":-100.35555},{"a":"Gas Sultana Lincoln, Avenida Abraham Lincoln, Barrio Estrella, Monterrey, Nuevo Leon, Mexi","lat":25.76369,"lng":-100.40747},{"a":"General Zuazua, Nuevo Leon, Mexico","lat":25.89153,"lng":-100.11755},{"a":"Gimnasio FACPYA, Avenida Universidad, Niños Héroes, Ciudad Universitaria, San Nicolás de l","lat":25.7287,"lng":-100.30947},{"a":"Girasoles, Ciudad Apodaca, Nuevo León, México","lat":25.78529,"lng":-100.26616},{"a":"H-E-B Acapulco, Boulevard Acapulco, La Fe, Guadalupe, Nuevo Leon, Mexico","lat":25.72318,"lng":-100.20216},{"a":"H-E-B Concordia, Avenida Concordia, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.78636,"lng":-100.22634},{"a":"H-E-B Los Morales, Avenida Félix Galván, Hacienda los Morales 2do Sector, San Nicolás de l","lat":25.71669,"lng":-100.24684},{"a":"H-E-B Sendero, Avenida Sendero Divisorio, Privadas de Anáhuac, Cerrada de Anáhuac Residenc","lat":25.77203,"lng":-100.27429},{"a":"H-E-B Tec, Av. Eugenio Garza Sada, Altavista, Distrito Tec, Monterrey, Nuevo Leon, Mexico","lat":25.64308,"lng":-100.28531},{"a":"HEB Los Morales, Conductores (Jacaranda, Avenida Rómulo Garza, Hacienda los Morales 2do Se","lat":25.71545,"lng":-100.24924},{"a":"Hacienda Las Margaritas 6to. Sector, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.71429,"lng":-100.15697},{"a":"Hospital Metropolitano, Avenida Licenciado Adolfo López Mateos, Floridos Bosques del Nogal","lat":25.71461,"lng":-100.2741},{"a":"Hospital Regional Materno Infantil, Avenida San Rafael, San Rafael, Guadalupe, Nuevo Leon,","lat":25.69487,"lng":-100.22363},{"a":"INTERPUERTO SALINAS, Interpuerto Monterrey, Salinas Victoria, Nuevo Leon, Mexico","lat":25.91476,"lng":-100.2929},{"a":"ISSSTE Hospital Regional Monterrey, Adolfo López Mateos, Col. Burócratas Federales, Monter","lat":25.70883,"lng":-100.35945},{"a":"Ignis Ote., 66610 Ciudad Apodaca, Nuevo León, México","lat":25.77918,"lng":-100.22858},{"a":"Industrial Huinala, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.7598,"lng":-100.1765},{"a":"Industrial del Obispo, El Obispo, 66367 Ciudad Santa Catarina, Nuevo León, México","lat":25.69407,"lng":-100.50653},{"a":"Inmedik Aztlán, General Lucio Blanco, 18 de Febrero, Monterrey, Nuevo Leon, Mexico","lat":25.73801,"lng":-100.35095},{"a":"Instituto Nouveau Campus Apodaca, Avenida del Teléfono, Huinala, Ciudad Apodaca, Nuevo Leo","lat":25.74617,"lng":-100.17756},{"a":"Instituto de Ingeniería Civil - UANL, Avenida Universidad, Anáhuac, San Nicolás de los Gar","lat":25.73345,"lng":-100.30628},{"a":"Isaac Garza, 65555 Real del Sol, Nuevo León, México","lat":25.94019,"lng":-100.19319},{"a":"Isla Grande, Bosques de Escobedo, 66072 Ciudad General Escobedo, Nuevo León, México","lat":25.80076,"lng":-100.33736},{"a":"Jardines del Virrey, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.74852,"lng":-100.1726},{"a":"Jardín de Niños Florentina S. de González, 16 de Septiembre, Casco Urbano, San Pedro Garza","lat":25.66045,"lng":-100.40552},{"a":"José Eleuterio González, El Realito, Monterrey, Nuevo Leon, Mexico","lat":25.66385,"lng":-100.27693},{"a":"Joyas de cumbres, Avenida Zapopan, Cima de Las Cumbres, Monterrey, Nuevo Leon, Mexico","lat":25.72746,"lng":-100.37762},{"a":"Joyas del Pedregal, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.73189,"lng":-100.16719},{"a":"Jugos del Valle Apodaca, Andrés Guajardo, Sin Nombre de Colonia, Ciudad Apodaca, Nuevo Leo","lat":25.7709,"lng":-100.1822},{"a":"Juguetería Off Road, Sierra de Lampazos, Contry, Monterrey, Nuevo Leon, Mexico","lat":25.63056,"lng":-100.27999},{"a":"KERN LIEBERS Monterrey - RESORTES K L DE MEXICO Monterrey, Parque Industrial FINSA, Guadal","lat":25.68589,"lng":-100.12459},{"a":"Kimā, Av. Francisco Villa, La Banda, Santa Catarina, Nuevo León, México","lat":25.65478,"lng":-100.44964},{"a":"L., Agua Nueva, 67190 Guadalupe, Nuevo León, México","lat":25.65724,"lng":-100.18205},{"a":"LADESA, Avenida Cuauhtémoc, Los Treviño, Santa Catarina, Nuevo Leon, Mexico","lat":25.6769,"lng":-100.43752},{"a":"La Encomienda Residencial, Colonia La Encomienda, Joyas de Anahuac, General Escobedo, Nuev","lat":25.77897,"lng":-100.28134},{"a":"La Fama, Santa Catarina, Nuevo Leon, Mexico","lat":25.6692,"lng":-100.4252},{"a":"La Media Naranja, Avenida Manuel Ordoñez, La Aurora, Santa Catarina, Nuevo Leon, Mexico","lat":25.67417,"lng":-100.45509},{"a":"Laboratorio Médico del Chopo Mitras Centro, Plaza Malibú, Avenida Simón Bolívar, Mitras Ce","lat":25.70445,"lng":-100.34221},{"a":"Lanka Huasteca, Acueducto, Bosques de la Huasteca, Santa Catarina, Nuevo Leon, Mexico","lat":25.66129,"lng":-100.45158},{"a":"Las Palmas, Industrial las Palmas, 66368 Ciudad Santa Catarina, Nuevo León, México","lat":25.71112,"lng":-100.48704},{"a":"León de Francia, 66643 Ciudad Apodaca, Nuevo León, México","lat":25.76265,"lng":-100.14006},{"a":"Limas, 67286 Bosques de San Pedro, Nuevo León, México","lat":25.60058,"lng":-100.1801},{"a":"Liverpool, Monterrey, Melchor Ocampo, Centro, Monterrey, Nuevo Leon, Mexico","lat":25.66596,"lng":-100.31581},{"a":"Lomas Del Hipico, Monterrey, Nuevo Leon, Mexico","lat":25.58037,"lng":-100.26173},{"a":"Lomas de Santa Catarina, Santa Catarina, Nuevo Leon, Mexico","lat":25.68582,"lng":-100.49886},{"a":"Los Cedros, Monterrey, Nuevo Leon, Mexico","lat":25.71995,"lng":-100.37157},{"a":"MDY Guadalupe, José Mariano Jiménez, Paraíso, Guadalupe, Nuevo Leon, Mexico","lat":25.67535,"lng":-100.27043},{"a":"Macroplaza, Centro, Monterrey, Nuevo Leon, Mexico","lat":25.66915,"lng":-100.30943},{"a":"Malinalco, Residencial Azteca, Guadalupe, Nuevo Leon, Mexico","lat":25.68892,"lng":-100.23424},{"a":"Manuel Banda, Francisco Villa, Monterrey, Nuevo Leon, Mexico","lat":25.75085,"lng":-100.35951},{"a":"Manuel C. Elizondo, Fraccionamento San Juan, 67275 Ciudad Benito Juárez, Nuevo León, Méxic","lat":25.64797,"lng":-100.1153},{"a":"Margaritones, Industrias del Vidrio Oriente, 66470 San Nicolás de los Garza, Nuevo León, M","lat":25.72342,"lng":-100.23154},{"a":"María Curie, Residencial Los Robles, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.7754,"lng":-100.26192},{"a":"Meoqui, Privada San Carlos, 67190 Ciudad Apodaca, Nuevo León, México","lat":25.68176,"lng":-100.17722},{"a":"Mi Tienda Del Ahorro Lincoln, Santa María, Nuevo Leon, Mexico","lat":25.78527,"lng":-100.48489},{"a":"Mi Tienda del Ahorro Eloy Cavazos, Avenida Eloy Cavazos, S.c.t., Guadalupe, Nuevo Leon, Me","lat":25.64434,"lng":-100.17266},{"a":"Modatelas Lincoln, Avenida Abraham Lincoln, Barrio Antiguo, Monterrey, Nuevo Leon, Mexico","lat":25.76209,"lng":-100.40494},{"a":"Moderna, Monterrey, Nuevo Leon, Mexico","lat":25.69889,"lng":-100.28666},{"a":"Monte Seco, Monte Kristal, 67280 Arboledas de San Roque, Nuevo León, México","lat":25.61427,"lng":-100.13751},{"a":"Museo del Vidrio, Pilares, 65515 Los Pilares, Nuevo León, México","lat":25.91508,"lng":-100.24338},{"a":"Napa, Los Viñedos, 66367 Ciudad Santa Catarina, Nuevo León, México","lat":25.70221,"lng":-100.51303},{"a":"Niños Héroes, Ciudad Universitaria, San Nicolás de los Garza, N.L., Mexico","lat":25.72717,"lng":-100.31155},{"a":"Nueva Estanzuela, Monterrey, Nuevo Leon, Mexico","lat":25.58079,"lng":-100.23772},{"a":"Ombú, Ebanos ÌII, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.78084,"lng":-100.24214},{"a":"P.º del Parque, Cumbres 2o. Sector Sección C, 64610 Monterrey, Nuevo León, México","lat":25.70727,"lng":-100.36985},{"a":"PARQUE LAS PUENTES 8 SECTOR, Avenida Las Puentes, Las Puentes 8o Sector, Monterrey, Nuevo ","lat":25.74774,"lng":-100.26797},{"a":"Pabellón Ciudadano, Calle Washington, Obrera, Monterrey, Nuevo Leon, Mexico","lat":25.67523,"lng":-100.29188},{"a":"Palacio de Gobierno del Estado de Nuevo León, 5 de Mayo, Centro, Monterrey, Nuevo Leon, Me","lat":25.67247,"lng":-100.3098},{"a":"Palacio de Gobierno del Estado de Nuevo León, 5 de Mayo, Centro, Monterrey, Nuevo León","lat":25.6707,"lng":-100.3107},{"a":"Palacio de Gobierno, Centro MTY","lat":25.6707,"lng":-100.3107},{"a":"Paquetería Tresguerras Santa Catarina N.L., Carretera Monterrey - Saltillo, Zona Industria","lat":25.69147,"lng":-100.50459},{"a":"Parque Tecnologico, Filósofos, Tecnologico, Distrito Tec, Monterrey, Nuevo Leon, Mexico","lat":25.64824,"lng":-100.29166},{"a":"Parroquia y Santuario de Nuestra Señora de Fátima, Río Tiber, Del Valle Sector Fátima, San","lat":25.64972,"lng":-100.3718},{"a":"Paseo Juárez, Juárez, Nuevo Leon, Mexico","lat":25.65098,"lng":-100.11259},{"a":"Paseo Santa Catarina, Industriales del Poniente, Sin Nombre de Colonia, Santa Catarina, Nu","lat":25.67648,"lng":-100.44998},{"a":"Paseo de La Silla, Las Sombrillas, 66369 Ciudad Santa Catarina, N.L., México","lat":25.70582,"lng":-100.45827},{"a":"Paseo de Las Américas, Pedregal del Contry, 67173 Guadalupe, N.L., México","lat":25.63148,"lng":-100.26928},{"a":"Pastelería Lety Cuauhtémoc, Avenida Cuauhtémoc, Mártires de Cananea, Santa Catarina, Nuevo","lat":25.68604,"lng":-100.44383},{"a":"Pastelería Lety Sucursal Lagrange, Avenida Roberto G. Sada, Lagrange, San Nicolás de los G","lat":25.71855,"lng":-100.26605},{"a":"Pedregal del Valle, Contry La Silla 4o Sector, Guadalupe, Nuevo Leon, Mexico","lat":25.63268,"lng":-100.26941},{"a":"Plaza Bella Anáhuac, Avenida Sendero Divisorio, Privadas de Anáhuac, Cerrada de Anáhuac Re","lat":25.77083,"lng":-100.27509},{"a":"Plaza Citadel, Avenida Rómulo Garza, Sin Nombre de Colonia, San Nicolás de los Garza, Nuev","lat":25.72571,"lng":-100.21561},{"a":"Plaza Crisoles, Vicente Guerrero, Centrika, Monterrey, Nuevo Leon, Mexico","lat":25.69635,"lng":-100.31031},{"a":"Plaza Metro Sendero, Carretera a Colombia, Valle del Cañada, General Escobedo, Nuevo Leon,","lat":25.76894,"lng":-100.29251},{"a":"Plaza Mexico, Avenida Eloy Cavazos, México, Guadalupe, Nuevo Leon, Mexico","lat":25.6511,"lng":-100.19859},{"a":"Plaza Nativa, Avenida Alfonso Reyes, Lázaro Garza Ayala, San Pedro Garza García, Nuevo Leo","lat":25.65988,"lng":-100.41539},{"a":"Plaza Nave, Monterrey - Apodaca, El Milagro, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.75338,"lng":-100.19691},{"a":"Plaza Saaghi, Avenida Real San Agustin, Residencial San Agustín 1er Sector, San Pedro Garz","lat":25.6489,"lng":-100.33998},{"a":"Plaza Sendero Escobedo, Avenida Sendero Divisorio, Valle del Cañada, General Escobedo, Nue","lat":25.76767,"lng":-100.30305},{"a":"Plaza Sendero Santa Catarina, Carr. Monterrey - Saltillo, Parque Industrial la Puerta, 663","lat":25.68789,"lng":-100.49253},{"a":"Pollo Rostizado • Hermano Pollo •, Calle Seguridad Social, Hacienda Mitras, Monterrey, Nue","lat":25.73545,"lng":-100.38491},{"a":"Posgrado de la Facultad de Filosofía y Letras, UANL, Niños Héroes, Ciudad Universitaria, 6","lat":25.73045,"lng":-100.30729},{"a":"Prados del Sol, Santa Catarina, Nuevo Leon, Mexico","lat":25.69073,"lng":-100.43465},{"a":"Preparatoria 25 U.A.N.L., Hacienda del Cañada, Monterrey, Nuevo Leon, Mexico","lat":25.78237,"lng":-100.28691},{"a":"Privada Diedro, Cantizal, Ciudad Santa Catarina, N.L., Mexico","lat":25.6541,"lng":-100.43003},{"a":"Privadas de Anáhuac, Cdad. Gral. Escobedo, N.L., Mexico","lat":25.77307,"lng":-100.2728},{"a":"Privadas de la Montaña, Santa Catarina, Nuevo Leon, Mexico","lat":25.68643,"lng":-100.50063},{"a":"Prolongación Pingüino, Cuauhtémoc Sector, San Nicolás de los Garza, N.L., México","lat":25.72531,"lng":-100.2917},{"a":"Pueblo Serena, Camino al Diente, García, Nuevo León","lat":25.73,"lng":-100.43},{"a":"Pueblo Serena, García NL","lat":25.73,"lng":-100.43},{"a":"Puente Viaducto Morones Prieto, Miguel Hidalgo, 66196 Ciudad Santa Catarina, N.L., México","lat":25.65275,"lng":-100.45195},{"a":"Punto Valle, The Town Center, Rio Missouri, Del Valle, 66220 San Pedro Garza García, N.L.,","lat":25.6586,"lng":-100.35496},{"a":"Punto Valle, The Town Center, Rio Missouri, Del Valle, San Pedro Garza García, Nuevo Leon,","lat":25.6586,"lng":-100.35496},{"a":"RIO CENEPA, 67267 Ciudad Benito Juárez, Nuevo León, México","lat":25.66408,"lng":-100.10592},{"a":"Rincón del Arroyo, Sin Nombre de Colonia, 66053 Ciudad General Escobedo, Nuevo León, Méxic","lat":25.80456,"lng":-100.30822},{"a":"Rio Tajo, Guadalupe, Nuevo Leon, Mexico","lat":25.68557,"lng":-100.17842},{"a":"Romulo Garza, Del Vidrio, Monterrey, Nuevo Leon, Mexico","lat":25.70068,"lng":-100.26471},{"a":"Rubí, Privada Nogalar, 66485 San Nicolás de los Garza, Nuevo León, México","lat":25.71809,"lng":-100.2768},{"a":"Ryder, Libramiento Noreste, Nuevo Leon, Mexico","lat":25.73056,"lng":-100.5304},{"a":"Río Danubio, Roma, Distrito Tec, Monterrey, Nuevo Leon, Mexico","lat":25.65419,"lng":-100.29921},{"a":"Río Grande, Artículo 27 (Fomerrey 96), Monterrey, Nuevo León, México","lat":25.75561,"lng":-100.35471},{"a":"S-Mart, Avenida Diego Díaz de Berlanga, Hacienda de Santo Domingo, San Nicolás de los Garz","lat":25.74864,"lng":-100.25531},{"a":"S. Garza Melo, INFONAVIT Felipe Carrillo Puerto, General Escobedo, Nuevo Leon, Mexico","lat":25.77789,"lng":-100.32132},{"a":"SUSPE(Sindicato Unico de los Servidores Publicos del Estado), Modesto Arreola Oriente, Cen","lat":25.67473,"lng":-100.30691},{"a":"San José, San Javier, Monterrey, Nuevo Leon, Mexico","lat":25.7389,"lng":-100.15153},{"a":"San Pedro, San Pedro Garza García, Nuevo Leon, Mexico","lat":25.68419,"lng":-100.41291},{"a":"Santa Luz, General Escobedo, Nuevo Leon, Mexico","lat":25.79658,"lng":-100.34498},{"a":"Secretaría Participación Ciudadana y Gobierno Abierto de San Pedro Garza García, Doña Marí","lat":25.67392,"lng":-100.40845},{"a":"Senda Otoñal, Villa Las Fuentes, Monterrey, Nuevo Leon, Mexico","lat":25.6125,"lng":-100.26174},{"a":"Sendero N, Anáhuac Sendero, San Nicolás de los Garza, N.L., México","lat":25.76898,"lng":-100.27507},{"a":"Sendero Sur, Contry, Monterrey, Nuevo Leon, Mexico","lat":25.62741,"lng":-100.27422},{"a":"Siempreviva, Residencial Villa Luz, San Nicolás de los Garza, Nuevo Leon, Mexico","lat":25.72458,"lng":-100.23996},{"a":"Sierra Madre del Sur, Vicente Guerrero, San Nicolás de los Garza, Nuevo Leon, Mexico","lat":25.7574,"lng":-100.25167},{"a":"Soriana Híper Linda Vista, Avenida Adolfo Ruiz Cortines Poniente, Sin Nombre de Colonia, G","lat":25.70192,"lng":-100.23888},{"a":"Soriana Híper Sendero San Roque, Avenida Eloy Cavazos, Valle de Juárez, Nuevo Leon, Mexico","lat":25.63911,"lng":-100.15537},{"a":"Soriana Híper Valle Soleado, Carretera A Dulces Nombres, Valle Soleado, Guadalupe, Nuevo L","lat":25.70383,"lng":-100.16378},{"a":"Sta. Elena, Parque Industrial Diamante, 66367 Ciudad Santa Catarina, Nuevo León, México","lat":25.71427,"lng":-100.5126},{"a":"SunMall, Avenida Pablo Livas, Agua Nueva, Guadalupe, Nuevo Leon, Mexico","lat":25.65747,"lng":-100.18447},{"a":"TECMA-AT, Avenida Aceros, Nuevo Mezquital, San Nicolás de los Garza, Nuevo Leon, Mexico","lat":25.75149,"lng":-100.24146},{"a":"TORRE GAUTIER, Belisario Domínguez, Obispado, Monterrey, Nuevo Leon, Mexico","lat":25.67195,"lng":-100.34245},{"a":"Taylor Mexico, Avenida los Encinos MZ El, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.75051,"lng":-100.17604},{"a":"Tec de Monterrey, Distrito Tec","lat":25.6514,"lng":-100.2895},{"a":"Tecmilenio campus Las Torres, Avenida Paseo del Acueducto, Del Paseo Residencial, Monterre","lat":25.62802,"lng":-100.30376},{"a":"Tecnológico de Monterrey, Av. Eugenio Garza Sada, Distrito Tec, Monterrey, Nuevo León","lat":25.6514,"lng":-100.2895},{"a":"Tecnológico de Monterrey, Av. Eugenio Garza Sada, Tecnologico, Distrito Tec, Monterrey, Nu","lat":25.65248,"lng":-100.28853},{"a":"Terex Genie México, Parque Industrial Nexxus ADN, Av. de la Industria, Ciénega de Flores, ","lat":25.88222,"lng":-100.24508},{"a":"Terminal C, Avenida Miguel Alemán, Paseo de las Flores, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.77925,"lng":-100.11934},{"a":"Torre Administrativa GENL, Calle Washington, Obrera, Monterrey, Nuevo Leon, Mexico","lat":25.67523,"lng":-100.29215},{"a":"Torre Alta, Torres de San Miguel, test city, Nuevo Leon, Mexico","lat":25.71661,"lng":-100.1877},{"a":"Torre Evalor, Calle Jardin de San Jeronimo, San Jerónimo, Monterrey, Nuevo Leon, Mexico","lat":25.67563,"lng":-100.35788},{"a":"Torre Koi, David Alfaro Siqueiros, Valle Oriente, San Pedro Garza García, Nuevo Leon, Mexi","lat":25.64184,"lng":-100.32198},{"a":"Torre SOFIA, Avenida Ricardo Margain Zozaya, Valle del Campestre, San Pedro Garza García, ","lat":25.64788,"lng":-100.35315},{"a":"Triana palmas, Triana, Nuevo Leon, Mexico","lat":25.80138,"lng":-100.17336},{"a":"UANL - Escuela de Medicina, Av. Dr. José Eleuterio González, Mitras Centro, Monterrey, Nue","lat":25.68959,"lng":-100.3488},{"a":"UANL Ciudad Universitaria","lat":25.72863,"lng":-100.30572},{"a":"UANL Ciudad Universitaria, Pedro de Alba, San Nicolás de los Garza, Nuevo León","lat":25.72863,"lng":-100.30572},{"a":"UANL Mederos, Avenida Lázaro Cárdenas, Mederos, Monterrey, Nuevo Leon, Mexico","lat":25.61306,"lng":-100.27937},{"a":"UANL, Pedro de Alba, Niños Héroes, Ciudad Universitaria, San Nicolás de los Garza, Nuevo L","lat":25.72717,"lng":-100.31155},{"a":"UDEM, Eje Metropolitano, Zona Valle Poniente, San Pedro Garza García, Nuevo Leon, Mexico","lat":25.66291,"lng":-100.41955},{"a":"UVM Monterrey Cumbres - Admisiones, Nogal, Monterrey, Nuevo Leon, Mexico","lat":25.72637,"lng":-100.37962},{"a":"Universidad Emiliano Zapata, Avenida Rodrigo Gómez, Tierra y Libertad Sector Heroico, Mont","lat":25.74286,"lng":-100.34274},{"a":"Universidad Emiliano Zapata, Sector Heroico, Carmen Serdán, Monterrey, Nuevo Leon, Mexico","lat":25.74306,"lng":-100.34334},{"a":"Universidad Tecnológica Gral. Mariano Escobedo, Libramiento Noreste, General Escobedo, Nue","lat":25.82903,"lng":-100.27654},{"a":"Universidad Tecnológica Santa Catarina, Carretera Monterrey - Saltillo, Bosques de Santa C","lat":25.69235,"lng":-100.51193},{"a":"Unnamed Road, Nuevo León, México","lat":25.83556,"lng":-100.20847},{"a":"VQG8+XF, 65580 Parque Industrial Parque Tecnológico Monterrey, Nuevo León, México","lat":25.87965,"lng":-100.23602},{"a":"Valle Verde 2 Sector, Monterrey, Nuevo Leon, Mexico","lat":25.73617,"lng":-100.3771},{"a":"Valle de Las Palmas V, Ciudad Apodaca, Nuevo Leon, Mexico","lat":25.79901,"lng":-100.26778},{"a":"Valle de Lincoln, Nuevo Leon, Mexico","lat":25.79422,"lng":-100.48733},{"a":"Via a Torreon, Bernardo Reyes, 64280 Monterrey, Nuevo León, México","lat":25.70871,"lng":-100.33991},{"a":"Villa Napoles, Sin Nombre de Colonia, 66365 Ciudad Santa Catarina, Nuevo León, México","lat":25.6936,"lng":-100.44064},{"a":"Villaluz, Fraccionamento Villaluz, Juárez, Nuevo Leon, Mexico","lat":25.64149,"lng":-100.1209},{"a":"Vía Torino, Joyas de Anáhuac Sector Florencia, Joyas de Anahuac, General Escobedo, Nuevo L","lat":25.77777,"lng":-100.31443},{"a":"Walmart Chapultepec, Avenida Chapultepec, Buenos Aires, Monterrey, Nuevo Leon, Mexico","lat":25.66608,"lng":-100.28049},{"a":"Walmart Villa Juárez, Carretera A Reynosa, Paseo del Prado, Juárez, Nuevo Leon, Mexico","lat":25.6511,"lng":-100.11242},{"a":"Ébano, Kalos, 67205 Guadalupe, Nuevo León, México","lat":25.66251,"lng":-100.14695}];
+const DB_DATES=["2026-04-30", "2026-05-01"];
+const DB_TIMES=["06:00", "06:01", "06:03", "06:04", "06:06", "06:07", "06:08", "06:10", "06:11", "06:15", "06:16", "06:17", "06:18", "06:19", "06:20", "06:21", "06:22", "06:23", "06:30", "06:31", "06:32", "06:36", "06:37", "06:41", "06:42", "06:44", "06:45", "06:46", "06:50", "06:51", "06:52", "06:55", "06:59", "07:00", "07:03", "07:04", "07:06", "07:07", "07:10", "07:11", "07:13", "07:15", "07:17", "07:19", "07:20", "07:22", "07:28", "07:30", "07:33", "07:38", "07:42", "07:45", "07:46", "07:47", "08:00", "08:01", "08:03", "08:06", "08:07", "08:10", "08:14", "08:15", "08:16", "08:19", "08:21", "08:22", "08:23", "08:35", "08:38", "08:52", "08:56", "09:00", "09:27", "09:30", "09:37", "09:41", "09:43", "09:46", "11:17", "11:51", "11:56", "12:04", "12:05", "12:28", "12:51", "13:23", "13:24", "13:27", "13:30", "13:50", "13:55", "14:00", "14:11", "14:33", "14:35", "14:45", "14:59", "15:00", "15:03", "15:05", "15:25", "15:32", "15:43", "15:44", "15:46", "15:50", "16:06", "16:07", "16:11", "16:15", "16:19", "16:20", "16:26", "16:45", "17:00", "17:01", "17:03", "17:08", "17:10", "17:13", "17:15", "17:16", "17:25", "17:42", "18:00", "18:10", "18:11", "18:15", "18:20", "18:21", "18:30", "18:31", "18:32", "18:33", "18:40", "18:42", "18:43", "18:51", "18:55", "18:57", "19:01", "19:04", "19:07", "19:10", "19:17", "19:30", "19:40"];
+
+
+// ── State ──────────────────────────────────────────────────────────────────
+let pickedPickup  = null;   // {a, lat, lng}
+let pickedDropoff = null;
+let selectedDate  = '2026-04-30';
+let selectedTime  = '07:30';
+
+function onDateChange() {
+  const v = document.getElementById('date-select').value;
+  if (v !== '2026-04-30' && v !== '2026-05-01') {
+    showToast('⚠ Solo hay rutas disponibles el 30 Abr y 01 May 2026');
+    document.getElementById('date-select').value = '2026-04-30';
+    selectedDate = '2026-04-30';
+    return;
+  }
+  selectedDate = v;
+}
+function onTimeChange() {
+  selectedTime = document.getElementById('time-select').value;
+}
+
+// ── Autocomplete engine ────────────────────────────────────────────────────
+function normalize(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+}
+
+function searchLocations(query, limit=8) {
+  if (!query || query.length < 2) return [];
+  const q = normalize(query);
+  const words = q.split(/\s+/).filter(Boolean);
+  // Score each location by how many query words appear in it
+  const scored = DB_LOCATIONS
+    .map(loc => {
+      const haystack = normalize(loc.a);
+      let score = 0;
+      for (const w of words) {
+        const idx = haystack.indexOf(w);
+        if (idx === -1) return null;
+        score += w.length;              // longer match = higher score
+        if (idx === 0) score += 5;     // starts with query = bonus
+      }
+      return { loc, score };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(x => x.loc);
+  return scored;
+}
+
+function highlightMatch(text, query) {
+  if (!query) return text;
+  const q = normalize(query);
+  const words = q.split(/\s+/).filter(w => w.length > 1);
+  let result = text;
+  words.forEach(w => {
+    const re = new RegExp(`(${w})`, 'gi');
+    result = result.replace(re, '<span class="loc-match">$1</span>');
+  });
+  return result;
+}
+
+function onLocInput(input, type) {
+  const q = input.value;
+  const dd = document.getElementById(type + '-dropdown');
+  const results = searchLocations(q);
+
+  if (!results.length && q.length >= 2) {
+    dd.innerHTML = '<div class="loc-empty">Sin resultados — intenta con otra calle o colonia</div>';
+    dd.style.display = 'block';
+    return;
+  }
+  if (!results.length) { dd.style.display = 'none'; return; }
+
+  dd.innerHTML = results.map((loc, i) =>
+    `<div class="loc-item" data-idx="${i}" onmousedown="selectLocation('${type}',${i},event)">${highlightMatch(loc.a, q)}</div>`
+  ).join('');
+  dd._results = results;
+  dd.style.display = 'block';
+}
+
+function selectLocation(type, idx, e) {
+  e.preventDefault();
+  const dd = document.getElementById(type + '-dropdown');
+  const loc = dd._results[idx];
+  document.getElementById(type + '-input').value = loc.a;
+  if (type === 'pickup')  { pickedPickup  = loc; document.getElementById('pickup-wrap').style.borderColor = 'var(--green)'; }
+  if (type === 'dropoff') { pickedDropoff = loc; document.getElementById('dropoff-wrap').style.borderColor = 'var(--green)'; }
+  dd.style.display = 'none';
+}
+
+function hideDropdown(type, delay) {
+  setTimeout(() => {
+    const dd = document.getElementById(type + '-dropdown');
+    if (dd) dd.style.display = 'none';
+  }, delay);
+}
+
+// ── Override runSearch to use picked coords ────────────────────────────────
+const _origRunSearch = window.runSearch;
+window.runSearch = function() {
+  // Validate both fields picked
+  if (!pickedPickup) {
+    const q = document.getElementById('pickup-input').value.trim();
+    // Try exact match
+    const found = DB_LOCATIONS.find(l => normalize(l.a).includes(normalize(q)));
+    if (found) { pickedPickup = found; }
+    else { showToast('⚠ Selecciona un punto de abordaje de la lista'); document.getElementById('pickup-input').focus(); return; }
+  }
+  if (!pickedDropoff) {
+    const q = document.getElementById('dropoff-input').value.trim();
+    const found = DB_LOCATIONS.find(l => normalize(l.a).includes(normalize(q)));
+    if (found) { pickedDropoff = found; }
+    else { showToast('⚠ Selecciona un destino de la lista'); document.getElementById('dropoff-input').focus(); return; }
+  }
+  if (pickedPickup.lat === pickedDropoff.lat && pickedPickup.lng === pickedDropoff.lng) {
+    showToast('⚠ El origen y destino no pueden ser iguales'); return;
+  }
+
+  // Run real matching against all routes
+  runRealMatching(pickedPickup, pickedDropoff, selectedDate, selectedTime);
+};
+
+// ── REAL MATCHER (runs matcher.py logic in JS against all CASES data) ──────
+function haversine(lat1,lng1,lat2,lng2){
+  const R=6371, p1=lat1*Math.PI/180, p2=lat2*Math.PI/180,
+    dp=(lat2-lat1)*Math.PI/180, dl=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+
+function projectOnRoute(lat, lng, wps) {
+  let bestDist=Infinity, bestSeg=0, bestT=0;
+  const PAD=0.05;
+  for(let i=0;i<wps.length-1;i++){
+    const [ax,ay]=wps[i],[bx,by]=wps[i+1];
+    if(lat<Math.min(ax,bx)-PAD||lat>Math.max(ax,bx)+PAD) continue;
+    if(lng<Math.min(ay,by)-PAD||lng>Math.max(ay,by)+PAD) continue;
+    const dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+    let t=len2===0?0:Math.max(0,Math.min(1,((lat-ax)*dx+(lng-ay)*dy)/len2));
+    const cx=ax+t*dx,cy=ay+t*dy;
+    const d=haversine(lat,lng,cx,cy);
+    if(d<bestDist){bestDist=d;bestSeg=i;bestT=t;}
+  }
+  return{dist:bestDist,pos:bestSeg+bestT};
+}
+
+// Distancias máximas — calibradas con dataset real de Monterrey
+const MAX_PICKUP_KM = 4.0;
+const MAX_DROPOFF_KM = 1.5;
+
+function proxScore(d, maxD) {
+  if (d >= maxD) return 0;
+  return Math.max(0, 1.0 - Math.pow(d / maxD, 1.3));
+}
+
+// C3 — Alineación direccional: penaliza riders que van en dirección contraria
+function directionAlignment(routeWps, seg, pickupLat, pickupLng, dropoffLat, dropoffLng) {
+  // Ventana de 5 segmentos para mejor estimación de dirección local
+  const end = Math.min(seg + 5, routeWps.length - 1);
+  const a = routeWps[seg], b = routeWps[end];
+  const routeVec = [b[0]-a[0], b[1]-a[1]];
+  const riderVec = [dropoffLat-pickupLat, dropoffLng-pickupLng];
+  const dot = routeVec[0]*riderVec[0] + routeVec[1]*riderVec[1];
+  const magR = Math.sqrt(routeVec[0]**2+routeVec[1]**2);
+  const magP = Math.sqrt(riderVec[0]**2+riderVec[1]**2);
+  if(magR===0||magP===0) return 0.5;
+  return Math.max(0, dot/(magR*magP));
+}
+
+// C2 — Multi-pasajero: ordena paradas óptimamente para hasta 3 riders
+function optimizeStops(driverWps, riders) {
+  const stops = [];
+  riders.forEach((r, i) => {
+    const pk = projectOnRoute(r.pickupLat, r.pickupLng, driverWps);
+    const dk = projectOnRoute(r.dropoffLat, r.dropoffLng, driverWps);
+    if(pk.pos >= dk.pos) return; // backtracking individual — rider inválido
+    stops.push({type:'pickup',  pos:pk.pos, rider:i, dist:pk.dist});
+    stops.push({type:'dropoff', pos:dk.pos, rider:i, dist:dk.dist});
+  });
+  stops.sort((a,b) => a.pos - b.pos);
+  // Validar que ningún dropoff llegue antes que su pickup
+  const pickedUp = new Set();
+  for(const stop of stops) {
+    if(stop.type==='pickup') pickedUp.add(stop.rider);
+    if(stop.type==='dropoff' && !pickedUp.has(stop.rider)) return null;
+  }
+  return stops;
+}
+
+function timeScore(routeDate,routeDep,riderDate,riderTime){
+  // Normalizar: aceptar '2026-04-30' y formatos display como 'Jue 30 Abr'
+  function toISO(d) {
+    if (!d) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+    // 'Jue 30 Abr 2026' o 'Jue 30 Abr' → mapear mes
+    const months = {Jan:'01',Feb:'02',Mar:'03',Apr:'04',Abr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Ago:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12',Dic:'12'};
+    const m = d.match(/(\d{1,2})\s+(\w+)/);
+    if (m) { const mon = months[m[2]] || '04'; return `2026-${mon}-${m[1].padStart(2,'0')}`; }
+    return d;
+  }
+  if(toISO(routeDate)!==toISO(riderDate)) return 0;
+  const toMin=s=>{const[h,mn]=s.split(':').map(Number);return h*60+mn;};
+  const diff=Math.abs(toMin(routeDep)-toMin(riderTime));
+  if(diff<=5) return 1.0;
+  if(diff>=60) return 0.0;
+  return 1.0-(diff-5)/(60-5);
+}
+
+function matchRoutes(pickup, dropoff, date, time) {
+  // We use the WAYPOINTS already loaded for known routes
+  // For routes not in WAYPOINTS we approximate with haversine to origin/dest
+  const results = [];
+  const VICONS = {sedan:'🚗',hatchback:'🚙',pickup:'🛻',suv:'🚐'};
+  const COLORS = ['#1D9E75','#378ADD','#E8A020','#7F77DD','#E24B4A','#5DCAA5','#D85A30','#639922'];
+
+  // Use routes from all CASES, deduplicated by route_id
+  const seen = new Set();
+  const allMatches = [];
+  CASES.forEach(c => c.matches.forEach(m => {
+    if(!seen.has(m.id)){seen.add(m.id);allMatches.push(m);}
+  }));
+
+  allMatches.forEach((m, i) => {
+    const wpsData = WAYPOINTS[m.id];
+    if(!wpsData) return;
+    const wps = wpsData.wps;
+
+    const pk = projectOnRoute(pickup.lat, pickup.lng, wps);
+    const dk = projectOnRoute(dropoff.lat, dropoff.lng, wps);
+
+    // Hard distance gates (calibradas con dataset real de Monterrey)
+    if (pk.dist > MAX_PICKUP_KM) return;
+    if (dk.dist > MAX_DROPOFF_KM) return;
+
+    // Backtracking check
+    if(pk.pos >= dk.pos) return;
+
+    // Alignment gate — rechaza dirección casi opuesta
+    const alignment = directionAlignment(wps, Math.floor(pk.pos), pickup.lat, pickup.lng, dropoff.lat, dropoff.lng);
+    if (alignment < 0.1) return;
+
+    // Proximity scores con umbrales separados para pickup y dropoff
+    const pkScore = proxScore(pk.dist, MAX_PICKUP_KM);
+    const dkScore = proxScore(dk.dist, MAX_DROPOFF_KM);
+    const prox = (pkScore * 0.5 + dkScore * 0.5) * (0.3 + 0.7*alignment);
+    const riderDist = haversine(pickup.lat,pickup.lng,dropoff.lat,dropoff.lng);
+
+    // Coverage: covered polyline distance / rider distance
+    let covered=0;
+    for(let j=0;j<wps.length-1;j++){
+      const s=j, e=j+1;
+      const os=Math.max(s,pk.pos), oe=Math.min(e,dk.pos);
+      if(oe>os) covered+=(oe-os)*haversine(...wps[j],...wps[j+1]);
+    }
+    const cov = riderDist>0?Math.min(1,covered/riderDist):0;
+
+    // Detour (haversine approximation)
+    const routeWps = wpsData.wps;
+    const oLat=routeWps[0][0],oLng=routeWps[0][1];
+    const dLat=routeWps[routeWps.length-1][0],dLng=routeWps[routeWps.length-1][1];
+    const direct=haversine(oLat,oLng,dLat,dLng);
+    const withP=haversine(oLat,oLng,pickup.lat,pickup.lng)+haversine(pickup.lat,pickup.lng,dropoff.lat,dropoff.lng)+haversine(dropoff.lat,dropoff.lng,dLat,dLng);
+    const detourKm=Math.max(0,withP-direct);
+    const maxDist=m.distance_km||direct||15;
+    const detourRatio=detourKm/maxDist;
+    const dscore=detourRatio>=0.4?0:1-Math.sqrt(detourRatio/0.4);
+
+    const ts=timeScore(m.date,m.time,date,time);
+    if(ts===0) return;  // gate rápido — fecha diferente o >60min
+    const synergy=prox*cov*(0.5+0.5*ts);
+    // Fórmula rebalanceada — pesos calibrados con dataset real
+    const score=Math.round((0.22*prox + 0.22*cov + 0.18*ts + 0.13*dscore + 0.25*synergy)*100*10)/10;
+    if(score<5) return;
+
+    const color = COLORS[results.length % COLORS.length];
+    results.push({
+      id: m.id,
+      name: m.name,
+      time: m.time,
+      date: m.date,
+      vehicle: m.vehicle,
+      seats: m.seats,
+      origin: m.origin,
+      dest: m.dest,
+      color,
+      initials: m.initials || m.name.split(' ').map(w=>w[0]).join('').slice(0,2),
+      score,
+      prox:  Math.round(prox*100),
+      cov:   Math.round(cov*100),
+      t:     Math.round(ts*100),
+      det:   Math.round(dscore*100),
+      detourKm: Math.round(detourKm*100)/100,
+      pickDist:  Math.round(pk.dist*1000)/1000,
+      drpDist:   Math.round(dk.dist*1000)/1000,
+      tags: buildTags(prox,cov,ts,detourKm,m.seats),
+    });
+  });
+
+  results.sort((a,b)=>b.score-a.score);
+  return results;
+}
+
+function buildTags(prox,cov,ts,detKm,seats){
+  const tags=[];
+  if(prox>0.7) tags.push('Muy cercano');
+  if(cov>=0.99) tags.push('100% cobertura');
+  if(ts>0.8) tags.push('Hora perfecta');
+  else if(ts>0.5) tags.push('Hora compatible');
+  if(detKm<0.3) tags.push('Cero desvío');
+  if(seats>=4) tags.push(`${seats} asientos`);
+  return tags.slice(0,3);
+}
+
+function runRealMatching(pickup, dropoff, date, time) {
+  const scroll = document.getElementById('results-scroll');
+  const rCount = document.getElementById('result-count');
+  scroll.innerHTML='<div class="empty-state"><div style="font-size:20px">⏳</div><div>Buscando conductores...</div></div>';
+  rCount.style.display='none';
+
+  setTimeout(()=>{
+    const matches = matchRoutes(pickup, dropoff, date, time);
+    const VICONS={sedan:'🚗',hatchback:'🚙',pickup:'🛻',suv:'🚐'};
+
+    // Update map title
+    document.getElementById('map-title').textContent=`Rutas — ${pickup.a.split(',')[0]} → ${dropoff.a.split(',')[0]}`;
+    document.getElementById('map-sub').textContent=`${date} · ${time} · ${matches.length} conductores encontrados`;
+
+    if(!matches.length){
+      scroll.innerHTML=`<div class="empty-state"><div class="empty-icon">🚫</div><div>Sin matches válidos</div><div style="font-size:11px;margin-top:4px;color:var(--text3)">No hay conductores en esta dirección en el horario seleccionado.<br>Prueba otro horario o intercambia origen/destino.</div></div>`;
+      rCount.style.display='none';
+      document.getElementById('map-content').innerHTML='';
+      return;
+    }
+
+    rCount.style.display='block';
+    rCount.innerHTML=`<span>${matches.length}</span> conductores · <span style="color:var(--red)">${Object.keys(WAYPOINTS).length - matches.length}</span> no compatibles`;
+
+    scroll.innerHTML=matches.map((m,i)=>{
+      const sc=m.score;
+      const badgeCls=sc>=55?'':sc>=40?'mid':'low';
+      const vtype=m.vehicle.split('·')[0].trim().split(' ').pop();
+      const vicon=VICONS[vtype.toLowerCase()]||'🚗';
+      return `<div class="route-card" id="card-${m.id}" onclick="selectRouteFromMatch(${i})" style="animation-delay:${i*50}ms">
+        <div class="rc-header">
+          <div class="rc-rank"><span class="rank-n">${String(i+1).padStart(2,'0')}</span></div>
+          <div class="rc-score-badge ${badgeCls}">${sc} pts</div>
+        </div>
+        <div class="rc-driver">
+          <div class="rc-avatar" style="background:${m.color}22;color:${m.color};font-size:12px">${m.initials}</div>
+          <div class="rc-driver-info">
+            <div class="rc-driver-name">${m.name}</div>
+            <div class="rc-driver-sub">${vicon} ${m.vehicle} · ${m.seats} asientos · ${m.time}</div>
+          </div>
+        </div>
+        <div class="rc-route-path">
+          <div class="rc-path-row"><div class="rc-path-dot" style="background:var(--green)"></div>${m.origin}</div>
+          <div class="rc-path-row" style="color:var(--text3);font-size:10px;padding-left:14px">↓ ruta del conductor</div>
+          <div class="rc-path-row"><div class="rc-path-dot" style="background:var(--red)"></div>${m.dest}</div>
+        </div>
+        <div class="rc-metrics">
+          <div class="rc-metric"><div class="rc-metric-val" style="color:#378ADD;font-size:12px">${m.prox}%</div><div class="rc-metric-label">Prox</div></div>
+          <div class="rc-metric"><div class="rc-metric-val" style="color:#1D9E75;font-size:12px">${m.cov}%</div><div class="rc-metric-label">Cob</div></div>
+          <div class="rc-metric"><div class="rc-metric-val" style="color:#E8A020;font-size:12px">${m.t}%</div><div class="rc-metric-label">Hora</div></div>
+          <div class="rc-metric"><div class="rc-metric-val" style="color:#7F77DD;font-size:12px">${m.detourKm}km</div><div class="rc-metric-label">Desvío</div></div>
+        </div>
+        <div class="rc-tag-row">${m.tags.map(t=>`<span class="rc-tag tag-green">${t}</span>`).join('')}</div>
+      </div>`;
+    }).join('');
+
+    // Store matches for map + explainer use
+    window._currentMatches = matches;
+    window._currentPickup  = pickup;
+    window._currentDropoff = dropoff;
+
+    // Auto-select first
+    selectRouteFromMatch(0);
+  }, 600);
+}
+
+function selectRouteFromMatch(idx) {
+  const matches = window._currentMatches;
+  if(!matches||!matches[idx]) return;
+  const m = matches[idx];
+  selectedIdx = idx;
+
+  document.querySelectorAll('.route-card').forEach(el=>el.classList.remove('selected'));
+  const el=document.getElementById('card-'+m.id);
+  if(el) el.classList.add('selected');
+
+  document.getElementById('map-title').textContent=`${m.name} · Ruta ${m.id}`;
+  document.getElementById('map-sub').textContent=`${m.vehicle} · ${m.date} · Salida ${m.time} · Desvío ${m.detourKm}km`;
+
+  // Draw SVG map
+  const pickup  = window._currentPickup  || {lat:25.71548,lng:-100.28035};
+  const dropoff = window._currentDropoff || {lat:25.72863,lng:-100.30572};
+  const fakeCase = { pickup, dropoff };
+  drawRiderMap(m, fakeCase);
+
+  // Update Leaflet if active
+  currentLeafletRoute = {
+    routeId: m.id, color: m.color,
+    pickupLat:  pickup.lat, pickupLng:  pickup.lng,
+    dropoffLat: dropoff.lat, dropoffLng: dropoff.lng,
+    pickupDist: m.pickDist, dropoffDist: m.drpDist,
+  };
+  if(leafletLoaded && leafletVisible) drawLeafletRoute(currentLeafletRoute);
+}
+
+// ── Init on load ───────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  // Pre-rellenar con el ejemplo de demo: Cumbres → Tec
+  const pickupLoc  = DB_LOCATIONS.find(l => l.a === 'Cumbres, Paseo de los Leones');
+  const dropoffLoc = DB_LOCATIONS.find(l => l.a === 'Tec de Monterrey, Distrito Tec');
+
+  if (pickupLoc) {
+    document.getElementById('pickup-input').value = pickupLoc.a;
+    pickedPickup = pickupLoc;
+    document.getElementById('pickup-wrap').style.borderColor = 'var(--green)';
+  }
+  if (dropoffLoc) {
+    document.getElementById('dropoff-input').value = dropoffLoc.a;
+    pickedDropoff = dropoffLoc;
+    document.getElementById('dropoff-wrap').style.borderColor = 'var(--green)';
+  }
+
+  // Cargar Leaflet — callback dibuja ambos mapas cuando esté listo
+  loadLeaflet();
+});
+
+</script>
+</body>
+</html>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// AGENT 1: LEAFLET + OPENSTREETMAP (sin API key, 100% gratuito)
+// Polyline GPS real del conductor, markers P/D, dark theme
+// ═══════════════════════════════════════════════════════════════════════════
+const WAYPOINTS = {"1010":{"wps":[[25.71901,-100.24703],[25.71975,-100.24848],[25.71878,-100.24928],[25.71776,-100.24895],[25.71695,-100.24856],[25.71605,-100.2506],[25.71468,-100.25403],[25.71303,-100.25859],[25.71208,-100.26171],[25.71031,-100.26448],[25.70915,-100.26614],[25.70841,-100.26747],[25.70839,-100.26883],[25.7083,-100.27533],[25.70827,-100.27675],[25.70864,-100.27711],[25.71033,-100.27723],[25.71122,-100.27759],[25.71166,-100.2781],[25.71371,-100.28097],[25.7157,-100.28372],[25.71858,-100.2876],[25.72248,-100.29309],[25.72458,-100.29597],[25.72585,-100.29751],[25.72752,-100.29998],[25.72894,-100.30189],[25.72993,-100.3027],[25.73037,-100.30324],[25.7308,-100.30399],[25.73164,-100.30531],[25.73178,-100.30627],[25.73135,-100.30799],[25.73063,-100.3097],[25.73078,-100.31136],[25.72974,-100.31424],[25.72895,-100.31637],[25.73006,-100.31647],[25.73322,-100.31544],[25.73715,-100.31415],[25.74239,-100.3123],[25.74879,-100.30993],[25.75521,-100.30759],[25.75862,-100.30627],[25.76192,-100.30573],[25.76529,-100.30523],[25.7659,-100.30572],[25.76547,-100.30913],[25.76424,-100.31936],[25.76737,-100.32372],[25.77228,-100.32558],[25.77887,-100.32895],[25.78226,-100.33044],[25.78596,-100.33222],[25.7897,-100.33398],[25.79256,-100.33385],[25.79352,-100.33577],[25.79658,-100.34581],[25.79658,-100.34498]]},"1026":{"wps":[[25.75084,-100.35951],[25.7519,-100.36001],[25.75315,-100.35705],[25.7548,-100.35403],[25.74862,-100.34756],[25.74361,-100.3426],[25.73958,-100.3396],[25.73836,-100.32972],[25.73752,-100.32078],[25.73723,-100.31697],[25.7366,-100.31456],[25.73183,-100.31605],[25.72895,-100.31655],[25.72912,-100.31499],[25.73025,-100.3129],[25.73045,-100.30982],[25.73039,-100.30398],[25.7299,-100.30291],[25.72487,-100.2966],[25.72127,-100.29163],[25.71863,-100.28799],[25.71476,-100.28263],[25.71141,-100.278],[25.70876,-100.27736],[25.70701,-100.26881]]},"1038":{"wps":[[25.79422,-100.48733],[25.79089,-100.49001],[25.78774,-100.48845],[25.78452,-100.47425],[25.7825,-100.46541],[25.77987,-100.45382],[25.7774,-100.44298],[25.77403,-100.44211],[25.76913,-100.44354],[25.76494,-100.44454],[25.76036,-100.44569],[25.75939,-100.44697],[25.75477,-100.43842],[25.75131,-100.43255],[25.74931,-100.42864],[25.74544,-100.42177],[25.74242,-100.41915],[25.74121,-100.41572],[25.73972,-100.40723],[25.73673,-100.40438],[25.73294,-100.39991],[25.72979,-100.39587],[25.72652,-100.39467],[25.72198,-100.39131],[25.72004,-100.38801],[25.71764,-100.38452],[25.71336,-100.37962],[25.70576,-100.3707],[25.70068,-100.36419],[25.69724,-100.35774],[25.69681,-100.35405],[25.69448,-100.3514],[25.68396,-100.35197],[25.67892,-100.35228],[25.67114,-100.35343],[25.66887,-100.34684],[25.66551,-100.33137],[25.66405,-100.32299],[25.66235,-100.31324],[25.66194,-100.30743],[25.66555,-100.30088],[25.65911,-100.29724],[25.65248,-100.28853]]},"1063":{"wps":[[25.68557,-100.17842],[25.68786,-100.18202],[25.68823,-100.18559],[25.68695,-100.19329],[25.68483,-100.20467],[25.68843,-100.2123],[25.69382,-100.21236],[25.6929,-100.21468],[25.69043,-100.21825],[25.69081,-100.22127],[25.69371,-100.22781],[25.69252,-100.2327],[25.69015,-100.2387],[25.69095,-100.24357],[25.68905,-100.24731],[25.68533,-100.25261],[25.68515,-100.25908],[25.68282,-100.26317],[25.68457,-100.26822],[25.70073,-100.26817],[25.70785,-100.26796],[25.70839,-100.26879],[25.70827,-100.27675],[25.71069,-100.27732],[25.71398,-100.28135],[25.71955,-100.28896],[25.72404,-100.29529],[25.72874,-100.3017],[25.73071,-100.30386],[25.73177,-100.30639],[25.73088,-100.30903],[25.73039,-100.31304],[25.72895,-100.31655],[25.72949,-100.31635],[25.72717,-100.31155]]},"1076":{"wps":[[25.74149,-100.1983],[25.7384,-100.19561],[25.73369,-100.19853],[25.73033,-100.19967],[25.72778,-100.20053],[25.72432,-100.20324],[25.72263,-100.20566],[25.72409,-100.21411],[25.72477,-100.216],[25.72392,-100.22292],[25.72275,-100.22792],[25.71994,-100.23434],[25.71936,-100.24175],[25.71663,-100.24904],[25.71404,-100.25571],[25.71168,-100.26233],[25.70844,-100.26735],[25.70835,-100.27147],[25.70827,-100.27675],[25.71088,-100.27739],[25.71322,-100.2803],[25.71764,-100.2863],[25.72429,-100.29563],[25.72886,-100.30182],[25.73068,-100.30366],[25.72611,-100.30455],[25.72176,-100.30741],[25.7279,-100.30705],[25.72828,-100.30836]]},"1157":{"wps":[[25.72342,-100.23154],[25.71946,-100.23597],[25.71933,-100.24191],[25.71622,-100.24993],[25.7136,-100.25693],[25.71092,-100.26353],[25.70843,-100.26738],[25.70834,-100.27277],[25.7086,-100.27709],[25.71033,-100.27723],[25.71327,-100.28035],[25.71773,-100.28643],[25.72184,-100.2922],[25.72654,-100.29853],[25.72993,-100.3027],[25.73152,-100.30474],[25.73089,-100.30547],[25.72634,-100.30432],[25.72484,-100.3071],[25.71778,-100.30796],[25.721,-100.30934],[25.7279,-100.30705],[25.73045,-100.30729]]},"1170":{"wps":[[25.72391,-100.31417],[25.72373,-100.30856],[25.72572,-100.30763],[25.73047,-100.30579],[25.73025,-100.30383],[25.72879,-100.30199],[25.72375,-100.29513],[25.71776,-100.28684],[25.71454,-100.28231],[25.71141,-100.278],[25.7093,-100.27741],[25.7081,-100.27388],[25.70835,-100.26728],[25.71207,-100.26153],[25.71395,-100.25568],[25.71705,-100.24791],[25.71669,-100.24684]]},"1176":{"wps":[[25.68515,-100.26024],[25.68589,-100.25736],[25.68841,-100.25941],[25.69009,-100.26191],[25.69612,-100.26249],[25.69788,-100.26809],[25.70191,-100.26818],[25.70785,-100.26796],[25.70839,-100.26879],[25.70827,-100.27675],[25.71069,-100.27732],[25.71398,-100.28135],[25.71955,-100.28896],[25.72471,-100.29611],[25.72852,-100.30142],[25.72993,-100.3027],[25.73151,-100.30502],[25.73072,-100.30941],[25.72987,-100.31401],[25.72899,-100.31624],[25.7278,-100.31703],[25.72394,-100.3169],[25.72584,-100.30898],[25.72828,-100.30836]]},"1182":{"wps":[[25.72531,-100.2917],[25.72297,-100.29363],[25.72559,-100.29716],[25.72905,-100.30199],[25.73151,-100.30502],[25.73072,-100.30941],[25.72987,-100.31401],[25.72918,-100.3164],[25.72882,-100.32106],[25.72561,-100.32358],[25.72365,-100.329],[25.72106,-100.33615],[25.71848,-100.34334],[25.71617,-100.3488],[25.71985,-100.35815],[25.72311,-100.36286],[25.72615,-100.36656],[25.73103,-100.37091],[25.73604,-100.37545],[25.74389,-100.38243],[25.75109,-100.39045],[25.75874,-100.40099],[25.76312,-100.40693],[25.76653,-100.41245],[25.76938,-100.41806],[25.77301,-100.4252],[25.77517,-100.43238],[25.77815,-100.44554],[25.78133,-100.45876],[25.78368,-100.46997],[25.78722,-100.48546],[25.78941,-100.49526],[25.79168,-100.50719],[25.79451,-100.52444],[25.79897,-100.53941],[25.80522,-100.53823],[25.8138,-100.53734],[25.82102,-100.53615],[25.82404,-100.54156]]},"1020":{"wps":[[25.77414,-100.41734],[25.77171,-100.41796],[25.77023,-100.41973],[25.76876,-100.42327],[25.76226,-100.42579],[25.752,-100.42977],[25.74935,-100.42873],[25.74755,-100.42546],[25.74413,-100.42088],[25.74131,-100.41606],[25.74152,-100.41021],[25.73961,-100.40709],[25.7379,-100.40504],[25.73558,-100.40299],[25.73223,-100.39908],[25.72885,-100.39524],[25.72249,-100.39231],[25.72056,-100.38872],[25.71944,-100.3863],[25.71488,-100.38141],[25.7132,-100.37936],[25.70915,-100.37426],[25.70474,-100.36961],[25.70011,-100.36316],[25.69704,-100.35723],[25.69637,-100.3438],[25.69041,-100.34434],[25.68596,-100.33232],[25.68408,-100.31524],[25.68175,-100.30871],[25.67619,-100.30945],[25.67247,-100.3098]]},"1022":{"wps":[[25.76974,-100.42825],[25.76874,-100.42404],[25.76624,-100.42424],[25.76226,-100.42579],[25.752,-100.42977],[25.74935,-100.42873],[25.74605,-100.42247],[25.74413,-100.42088],[25.74131,-100.41606],[25.74152,-100.41021],[25.73961,-100.40709],[25.7379,-100.40504],[25.73223,-100.39908],[25.72885,-100.39524],[25.72249,-100.39231],[25.72056,-100.38872],[25.71944,-100.3863],[25.71488,-100.38141],[25.71226,-100.3776],[25.70474,-100.36961],[25.69819,-100.35956],[25.69481,-100.35142],[25.68864,-100.35172],[25.68121,-100.35213],[25.67327,-100.35265],[25.67055,-100.35362],[25.66597,-100.35244],[25.66362,-100.35254],[25.66219,-100.35375],[25.6592,-100.34458],[25.65328,-100.33703],[25.64888,-100.3292],[25.64358,-100.32089],[25.63785,-100.31184],[25.63365,-100.30509],[25.62818,-100.29643],[25.62392,-100.29006],[25.61619,-100.27791],[25.61395,-100.27747]]}}; 
+
+// ── Leaflet state ──────────────────────────────────────────────────────────
+let leafletMap = null;
+let leafletLoaded = false;
+let leafletPolyline = null;
+let leafletPickup = null;
+let leafletDropoff = null;
+let leafletOrigin = null;
+let leafletDest = null;
+let currentLeafletRoute = null;
+let leafletVisible = true;
+
+function toggleLeaflet() {
+  if (!leafletLoaded) {
+    loadLeaflet();
+  } else {
+    leafletVisible = !leafletVisible;
+    const lmap = document.getElementById('leaflet-map');
+    const svg  = document.getElementById('map-content');
+    lmap.style.display = leafletVisible ? 'block' : 'none';
+    svg.style.display  = leafletVisible ? 'none'  : 'block';
+    document.getElementById('maps-btn').classList.toggle('active', leafletVisible);
+    if (leafletVisible) {
+      setTimeout(() => { leafletMap.invalidateSize(); if (currentLeafletRoute) drawLeafletRoute(currentLeafletRoute); }, 80);
+      showToast('🗺 OpenStreetMap activado — sin API key');
+    } else {
+      showToast('Vista SVG activada');
+    }
+  }
+}
+
+function loadLeaflet() {
+  showToast('Cargando mapa...');
+  // Inject Leaflet CSS
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css';
+  document.head.appendChild(link);
+  // Inject Leaflet JS
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js';
+  script.onload = () => initLeafletMap();
+  script.onerror = () => showToast('❌ Error cargando Leaflet');
+  document.head.appendChild(script);
+}
+
+function initLeafletMap() {
+  leafletLoaded = true;
+  leafletVisible = true;
+  const container = document.getElementById('leaflet-map');
+  container.style.display = 'block';
+  document.getElementById('map-content').style.display = 'none';
+  document.getElementById('maps-btn').classList.add('active');
+
+  leafletMap = L.map(container, {
+    center: [25.720, -100.306],
+    zoom: 13,
+    zoomControl: true,
+    attributionControl: true,
+  });
+
+  // CartoDB Dark Matter — dark tiles, no API key needed
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com">CARTO</a>',
+    subdomains: 'abcd',
+    maxZoom: 19,
+  }).addTo(leafletMap);
+
+  // Invalidar tamaño por si el contenedor no tenía dimensiones al inicializar
+  setTimeout(() => {
+    leafletMap.invalidateSize();
+    if (currentLeafletRoute) drawLeafletRoute(currentLeafletRoute);
+    // Dibujar mapa del conductor con Leaflet real
+    drawDriverMap();
+  }, 200);
+}
+
+function makeCircleIcon(color, label) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:28px;height:28px;border-radius:50%;background:${color};border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;font-family:DM Sans,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.5)">${label}</div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  });
+}
+
+function drawLeafletRoute(data) {
+  currentLeafletRoute = data;
+  if (!leafletLoaded || !leafletMap) return;
+
+  // Clear previous layers
+  [leafletPolyline, leafletPickup, leafletDropoff, leafletOrigin, leafletDest].forEach(l => { if (l) leafletMap.removeLayer(l); });
+
+  const wpsData = WAYPOINTS[data.routeId];
+  if (!wpsData) return;
+
+  const latlngs = wpsData.wps.map(p => [p[0], p[1]]);
+
+  // Driver GPS polyline — thick, colored, glowing
+  leafletPolyline = L.polyline(latlngs, {
+    color: data.color || '#1D9E75',
+    weight: 5,
+    opacity: 0.9,
+    lineJoin: 'round',
+    lineCap: 'round',
+  }).addTo(leafletMap);
+
+  // Origin dot (driver start)
+  leafletOrigin = L.circleMarker(latlngs[0], {
+    radius: 7, color: '#fff', weight: 2,
+    fillColor: data.color || '#1D9E75', fillOpacity: 1,
+  }).addTo(leafletMap).bindTooltip('Origen conductor', { permanent: false });
+
+  // Destination dot (driver end)
+  leafletDest = L.circleMarker(latlngs[latlngs.length - 1], {
+    radius: 7, color: '#fff', weight: 2,
+    fillColor: '#E24B4A', fillOpacity: 1,
+  }).addTo(leafletMap).bindTooltip('Destino conductor', { permanent: false });
+
+  // Pickup marker — rider (blue P)
+  leafletPickup = L.marker([data.pickupLat, data.pickupLng], {
+    icon: makeCircleIcon('#378ADD', 'P'),
+  }).addTo(leafletMap).bindPopup(`<b>Pickup rider</b><br>Dist a ruta: ${data.pickupDist || '—'} km`);
+
+  // Dropoff marker — rider (red D)
+  leafletDropoff = L.marker([data.dropoffLat, data.dropoffLng], {
+    icon: makeCircleIcon('#E24B4A', 'D'),
+  }).addTo(leafletMap).bindPopup(`<b>Dropoff rider</b><br>Dist a ruta: ${data.dropoffDist || '—'} km`);
+
+  // Fit map to show everything
+  const bounds = L.latLngBounds(latlngs);
+  bounds.extend([data.pickupLat, data.pickupLng]);
+  bounds.extend([data.dropoffLat, data.dropoffLng]);
+  leafletMap.fitBounds(bounds, { padding: [40, 40] });
+}
+
+// Hook into selectRoute
+const _origSelectRoute = window.selectRoute;
+window.selectRoute = function(idx) {
+  _origSelectRoute(idx);
+  const c = CASES[currentCase];
+  const m = c.matches[idx];
+  if (m) {
+    currentLeafletRoute = {
+      routeId: m.id,
+      color: m.color,
+      pickupLat:  c.rider ? (c.rider.pickup_lat  || 25.71548) : 25.71548,
+      pickupLng:  c.rider ? (c.rider.pickup_lng  || -100.28035) : -100.28035,
+      dropoffLat: c.rider ? (c.rider.dropoff_lat || 25.72863) : 25.72863,
+      dropoffLng: c.rider ? (c.rider.dropoff_lng || -100.30572) : -100.30572,
+      pickupDist:  m.prox_pickup_km,
+      dropoffDist: m.prox_dropoff_km,
+    };
+    if (leafletLoaded && leafletVisible) drawLeafletRoute(currentLeafletRoute);
+  }
+};
+
+// Traffic button — Leaflet has no live traffic (no API), show a toast explaining
+const _origToggleTraffic = window.toggleTrafficVisual;
+window.toggleTrafficVisual = function() {
+  _origToggleTraffic();
+  if (leafletVisible) showToast('Tráfico live requiere Google Maps API — activo en vista SVG');
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AGENT 2: NOTIFICATION AGENT
+// Real-time push notification simulation with full rider-driver handshake
+// ═══════════════════════════════════════════════════════════════════════════
+const NOTIF_SOUNDS = false; // flip to true if audio context available
+
+function pushNotification(opts) {
+  const panel = document.getElementById('notif-panel');
+  const id = 'notif-' + Date.now();
+  const colors = { success: '#1D9E75', info: '#378ADD', warning: '#E8A020', error: '#E24B4A' };
+  const col = colors[opts.type] || colors.info;
+
+  const el = document.createElement('div');
+  el.id = id;
+  el.style.cssText = `
+    background: #1A201E;
+    border: 1px solid ${col};
+    border-radius: 14px;
+    padding: 12px 14px;
+    pointer-events: all;
+    cursor: pointer;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    transform: translateX(320px);
+    transition: transform .4s cubic-bezier(0.34,1.56,0.64,1), opacity .3s;
+    opacity: 0;
+    min-width: 280px;
+  `;
+  el.innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:10px">
+      <div style="width:36px;height:36px;border-radius:50%;background:${col}22;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${opts.icon || '🔔'}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:600;color:#F0F5F2;margin-bottom:2px">${opts.title}</div>
+        <div style="font-size:11px;color:#8A9E97;line-height:1.4">${opts.body}</div>
+        ${opts.action ? `<button onclick="${opts.action}" style="margin-top:7px;padding:4px 10px;background:${col};border:none;border-radius:6px;color:#fff;font-size:10px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">${opts.actionLabel}</button>` : ''}
+      </div>
+      <div style="font-size:10px;color:#5A6E68;flex-shrink:0">ahora</div>
+    </div>
+  `;
+  el.onclick = () => dismissNotif(id);
+  panel.appendChild(el);
+
+  requestAnimationFrame(() => {
+    el.style.transform = 'translateX(0)';
+    el.style.opacity = '1';
+  });
+
+  const ttl = opts.ttl || 5000;
+  setTimeout(() => dismissNotif(id), ttl);
+}
+
+function dismissNotif(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.transform = 'translateX(320px)';
+  el.style.opacity = '0';
+  setTimeout(() => el.remove(), 350);
+}
+
+// Full notification flow triggered when rider requests a trip
+function triggerNotificationFlow(driverName, riderPickup, etaMin) {
+  // T+0: Rider sends request
+  pushNotification({
+    icon: '📤', type: 'info', ttl: 4000,
+    title: 'Solicitud enviada',
+    body: `Tu solicitud fue enviada a ${driverName}. Esperando respuesta...`
+  });
+
+  // T+2s: Driver receives (driver screen)
+  setTimeout(() => {
+    pushNotification({
+      icon: '🔔', type: 'warning', ttl: 6000,
+      title: `Nueva solicitud — ${driverName} (tú)',`,
+      body: `Un rider quiere abordar en ${riderPickup}. Desvío estimado: 1.7 km`,
+      action: "driverAccept(0)", actionLabel: '✓ Aceptar ahora'
+    });
+  }, 2000);
+
+  // T+4s: Driver accepts
+  setTimeout(() => {
+    pushNotification({
+      icon: '✅', type: 'success', ttl: 6000,
+      title: `¡${driverName} aceptó tu solicitud!`,
+      body: `Llegará en aprox. ${etaMin} min. Placa: NL-234-X · Hatchback azul`
+    });
+  }, 4000);
+
+  // T+6.5s: ETA update
+  setTimeout(() => {
+    pushNotification({
+      icon: '📍', type: 'info', ttl: 5000,
+      title: 'Conductor en camino',
+      body: `${driverName} está a ${etaMin - 1} minutos de tu punto de abordaje`
+    });
+  }, 6500);
+
+  // T+9s: Approaching
+  setTimeout(() => {
+    pushNotification({
+      icon: '🚗', type: 'success', ttl: 7000,
+      title: '¡Tu conductor está cerca!',
+      body: `${driverName} está a 200m. Dirígete al punto de abordaje`
+    });
+  }, 9000);
+}
+
+// Hook into acceptRide
+const _origAcceptRide = window.acceptRide;
+window.acceptRide = function(name) {
+  _origAcceptRide(name);
+  const c = CASES[currentCase];
+  const eta = Math.floor(Math.random() * 8 + 3);
+  triggerNotificationFlow(name, c.rider ? c.rider.pickup_address || 'tu punto de abordaje' : 'tu punto', eta);
+};
+
+// Hook driver accept to also send notification
+const _origDriverAccept = window.driverAccept;
+window.driverAccept = function(i) {
+  _origDriverAccept(i);
+  const PASS = ['Miguel G.', 'Sofía R.', 'Carlos T.'];
+  setTimeout(() => {
+    pushNotification({
+      icon: '💰', type: 'success', ttl: 5000,
+      title: 'Viaje confirmado',
+      body: `Aceptaste a ${PASS[i] || 'pasajero'}. Desvío: 0.5 km · Est. +$18 MXN`
+    });
+  }, 500);
+};
+
+// Periodic ambient notifications for demo realism
+let ambientInterval = null;
+const AMBIENT_MSGS = [
+  { icon: '⚡', type: 'info', title: 'Nueva ruta disponible', body: 'Sofía R. agregó una ruta Escobedo → UANL a las 07:00', ttl: 4000 },
+  { icon: '📊', type: 'info', title: 'Tu score mejoró', body: 'Pasaste de 4.7 a 4.8 ⭐ esta semana', ttl: 4000 },
+  { icon: '🌿', type: 'success', title: 'Impacto ambiental', body: 'Hoy ahorraste 2.3 kg de CO₂ compartiendo tu ruta', ttl: 5000 },
+];
+let ambientIdx = 0;
+function startAmbientNotifications() {
+  if (ambientInterval) return;
+  ambientInterval = setInterval(() => {
+    pushNotification(AMBIENT_MSGS[ambientIdx % AMBIENT_MSGS.length]);
+    ambientIdx++;
+  }, 18000);
+}
+setTimeout(startAmbientNotifications, 5000);
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AGENT 3: SCORING EXPLAINER
+// Uses Claude API to generate natural-language explanation of why a route won
+// ═══════════════════════════════════════════════════════════════════════════
+let explainerCache = {};
+
+async function runExplainer(idx) {
+  const c = CASES[currentCase];
+  const m = c.matches[idx];
+  if (!m) return;
+
+  const boxId = `explainer-box-${m.id}`;
+  const box = document.getElementById(boxId);
+  if (!box) return;
+
+  // Show box
+  box.style.display = 'block';
+
+  // Check cache
+  if (explainerCache[m.id + currentCase]) {
+    box.innerHTML = explainerCache[m.id + currentCase];
+    return;
+  }
+
+  // Loading state
+  box.innerHTML = `
+    <div style="background:#1A201E;border:1px solid rgba(29,158,117,0.3);border-radius:10px;padding:12px;font-size:12px;color:#8A9E97;display:flex;align-items:center;gap:8px">
+      <div style="width:14px;height:14px;border:2px solid #1D9E75;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0"></div>
+      Analizando compatibilidad con IA...
+    </div>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+  `;
+
+  // Build prompt with real match data
+  const prompt = `Eres el asistente de Puul, una app de carpooling en Monterrey, México. 
+Explica en 2-3 oraciones cortas, en español y tono conversacional, por qué la ruta del conductor ${m.name} es una buena opción para este rider.
+
+Datos del match:
+- Conductor: ${m.name} · ${m.vehicle}
+- Score total: ${m.score}/100
+- Proximidad al punto de abordaje: ${m.pickDist} km (${m.prox}% score)
+- Cobertura del viaje: ${m.cov}%
+- Compatibilidad horaria: ${m.t}%
+- Desvío que haría el conductor: ${m.detourKm} km
+- Asientos disponibles: ${m.seats}
+- Viaje del rider: ${c.pickup} → ${c.dropoff}
+- Ruta del conductor: ${m.origin} → ${m.dest}
+
+Formato: Empieza con "✓" y el nombre del conductor. Sé específico con los números. Máximo 3 líneas.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 200,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || '';
+
+    if (text) {
+      const html = `
+        <div style="background:#1A201E;border:1px solid rgba(29,158,117,0.4);border-radius:10px;padding:12px;animation:fadeUp .3s ease both">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+            <div style="width:18px;height:18px;border-radius:50%;background:#1D9E7522;display:flex;align-items:center;justify-content:center;font-size:10px">🤖</div>
+            <span style="font-size:10px;color:#1D9E75;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Agente explicador</span>
+          </div>
+          <div style="font-size:12px;color:#C8D8D0;line-height:1.6">${text.replace(/\n/g, '<br>')}</div>
+        </div>`;
+      box.innerHTML = html;
+      explainerCache[m.id + currentCase] = html;
+    } else {
+      throw new Error('Empty response');
+    }
+  } catch (err) {
+    // Fallback: deterministic explanation without API
+    const fallback = generateFallbackExplanation(m, c);
+    const html = `
+      <div style="background:#1A201E;border:1px solid rgba(29,158,117,0.4);border-radius:10px;padding:12px;animation:fadeUp .3s ease both">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+          <div style="width:18px;height:18px;border-radius:50%;background:#1D9E7522;display:flex;align-items:center;justify-content:center;font-size:10px">🤖</div>
+          <span style="font-size:10px;color:#1D9E75;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Agente explicador</span>
+          <span style="font-size:9px;color:#5A6E68">(modo offline)</span>
+        </div>
+        <div style="font-size:12px;color:#C8D8D0;line-height:1.6">${fallback}</div>
+      </div>`;
+    box.innerHTML = html;
+    explainerCache[m.id + currentCase] = html;
+  }
+}
+
+function generateFallbackExplanation(m, c) {
+  const reasons = [];
+
+  if (m.pickDist < 0.3) reasons.push(`pasa a solo ${(m.pickDist * 1000).toFixed(0)}m de tu punto de abordaje`);
+  else if (m.pickDist < 0.8) reasons.push(`su ruta pasa a ${(m.pickDist * 1000).toFixed(0)}m de donde necesitas abordar`);
+
+  if (m.cov >= 99) reasons.push(`cubre el 100% de tu trayecto sin desvíos`);
+  else if (m.cov >= 80) reasons.push(`cubre el ${m.cov.toFixed(0)}% de tu viaje`);
+
+  if (m.detourKm < 0.5) reasons.push(`el conductor apenas necesita desviarse ${(m.detourKm * 1000).toFixed(0)}m para recogerte`);
+  else reasons.push(`el desvío del conductor sería de solo ${m.detourKm} km`);
+
+  if (m.t > 70) reasons.push(`su horario de salida (${m.time}) es muy compatible con el tuyo`);
+
+  const mainReason = reasons.slice(0, 2).join(' y ');
+  const bonus = m.seats >= 3 ? ` Tiene ${m.seats} asientos disponibles.` : '';
+
+  return `✓ ${m.name} es tu mejor opción porque ${mainReason}. Con un score de ${m.score}/100, ofrece la mejor combinación de proximidad y cobertura de las rutas disponibles.${bonus}`;
+}
+
+// ── Apply rider lat/lng to cases for Google Maps ───────────────────────────
+CASES[0].rider = { pickup_lat:25.71548, pickup_lng:-100.28035, dropoff_lat:25.72863, dropoff_lng:-100.30572, pickup_address:'Av. Universidad y Av. Adolfo López Mateos, SN' };
+CASES[1].rider = { pickup_lat:25.70975, pickup_lng:-100.27502, dropoff_lat:25.72774, dropoff_lng:-100.3059,  pickup_address:'Av. Sendero y Av. de los Ángeles, SN' };
+CASES[2].rider = { pickup_lat:25.72863, pickup_lng:-100.30572, dropoff_lat:25.71548, dropoff_lng:-100.28035, pickup_address:'UANL CU' };
+CASES[3].rider = { pickup_lat:25.74500, pickup_lng:-100.39500, dropoff_lat:25.67070, dropoff_lng:-100.31070, pickup_address:'Cumbres, Paseo de los Leones' };
+CASES[4].rider = { pickup_lat:25.73000, pickup_lng:-100.43000, dropoff_lat:25.65140, dropoff_lng:-100.28950, pickup_address:'Pueblo Serena, García' };
+CASES[5].rider = { pickup_lat:25.72863, pickup_lng:-100.30572, dropoff_lat:25.73000, dropoff_lng:-100.43000, pickup_address:'UANL CU' };
+</script>

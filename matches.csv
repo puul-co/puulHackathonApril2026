@@ -1,0 +1,16 @@
+search_id,search_description,rank,route_id,driver_name,score,pickup_distance_to_route_m,dropoff_distance_to_route_m,pickup_index_on_route,dropoff_index_on_route,rider_trip_coverage_pct,driver_detour_m
+1,Clear winner - to UANL Ciudad Universitaria,1,1046,Patricia Z.,0.415,3820,1094,0,24,70,5557
+1,Clear winner - to UANL Ciudad Universitaria,2,1128,Mariana Q.,0.285,3164,375,110,113,7,3539
+1,Clear winner - to UANL Ciudad Universitaria,3,1023,Javier U.,0.198,3163,375,93,97,8,4142
+1,Clear winner - to UANL Ciudad Universitaria,4,1145,Mónica L.,0.154,3955,1079,64,67,8,5035
+1,Clear winner - to UANL Ciudad Universitaria,5,1056,Andrea P.,0.134,3163,376,91,94,7,3539
+2,Ambiguous - several morning routes converge at UANL,1,1128,Mariana Q.,0.248,3979,453,110,114,8,4432
+2,Ambiguous - several morning routes converge at UANL,2,1056,Andrea P.,0.162,3978,388,91,115,27,4367
+2,Ambiguous - several morning routes converge at UANL,3,1023,Javier U.,0.159,3978,453,93,98,8,5374
+2,Ambiguous - several morning routes converge at UANL,4,1116,Daniela C.,0.052,3872,194,112,113,1,6167
+3,Backtracking trap - reverse direction along a UANL morning route,1,1124,Tomás P.,0.769,264,207,154,186,100,1498
+3,Backtracking trap - reverse direction along a UANL morning route,2,1144,Iván R.,0.726,264,207,82,114,100,2412
+3,Backtracking trap - reverse direction along a UANL morning route,3,1026,Regina O.,0.723,239,207,116,146,100,446
+3,Backtracking trap - reverse direction along a UANL morning route,4,1035,Esteban G.,0.326,3283,567,114,124,37,4994
+4,Low coverage - long cross-metro trip with mixed coverage,1,1038,Itzel V.,0.715,1278,960,176,315,100,2238
+5,High detour - pickup far from any active corridor,1,1038,Itzel V.,0.807,1750,155,158,367,100,1905

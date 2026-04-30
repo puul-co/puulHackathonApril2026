@@ -1,0 +1,217 @@
+[
+  {
+    "search_id": 1,
+    "description": "Clear winner - to UANL Ciudad Universitaria",
+    "pickup": {
+      "lat": 25.71548,
+      "lng": -100.28035
+    },
+    "dropoff": {
+      "lat": 25.72863,
+      "lng": -100.30572
+    },
+    "rider_date": "2026-04-30",
+    "rider_time": "08:00",
+    "matches": [
+      {
+        "rank": 1,
+        "route_id": 1046,
+        "driver_name": "Patricia Z.",
+        "score": 36.5,
+        "pickup_distance_to_route_m": 3820,
+        "dropoff_distance_to_route_m": 1094,
+        "pickup_index_on_route": 0,
+        "dropoff_index_on_route": 24,
+        "rider_trip_coverage_pct": 70,
+        "driver_detour_m": 5557
+      },
+      {
+        "rank": 2,
+        "route_id": 1145,
+        "driver_name": "Mónica L.",
+        "score": 25.2,
+        "pickup_distance_to_route_m": 3955,
+        "dropoff_distance_to_route_m": 1079,
+        "pickup_index_on_route": 64,
+        "dropoff_index_on_route": 67,
+        "rider_trip_coverage_pct": 8,
+        "driver_detour_m": 5035
+      },
+      {
+        "rank": 3,
+        "route_id": 1056,
+        "driver_name": "Andrea P.",
+        "score": 23.4,
+        "pickup_distance_to_route_m": 3163,
+        "dropoff_distance_to_route_m": 376,
+        "pickup_index_on_route": 91,
+        "dropoff_index_on_route": 94,
+        "rider_trip_coverage_pct": 7,
+        "driver_detour_m": 3539
+      },
+      {
+        "rank": 4,
+        "route_id": 1128,
+        "driver_name": "Mariana Q.",
+        "score": 18.5,
+        "pickup_distance_to_route_m": 3164,
+        "dropoff_distance_to_route_m": 375,
+        "pickup_index_on_route": 110,
+        "dropoff_index_on_route": 113,
+        "rider_trip_coverage_pct": 7,
+        "driver_detour_m": 3539
+      }
+    ]
+  },
+  {
+    "search_id": 2,
+    "description": "Ambiguous - several morning routes converge at UANL",
+    "pickup": {
+      "lat": 25.70975,
+      "lng": -100.27502
+    },
+    "dropoff": {
+      "lat": 25.72774,
+      "lng": -100.3059
+    },
+    "rider_date": "2026-04-30",
+    "rider_time": "08:00",
+    "matches": [
+      {
+        "rank": 1,
+        "route_id": 1056,
+        "driver_name": "Andrea P.",
+        "score": 26.5,
+        "pickup_distance_to_route_m": 3978,
+        "dropoff_distance_to_route_m": 388,
+        "pickup_index_on_route": 91,
+        "dropoff_index_on_route": 115,
+        "rider_trip_coverage_pct": 27,
+        "driver_detour_m": 4367
+      },
+      {
+        "rank": 2,
+        "route_id": 1128,
+        "driver_name": "Mariana Q.",
+        "score": 14.9,
+        "pickup_distance_to_route_m": 3979,
+        "dropoff_distance_to_route_m": 453,
+        "pickup_index_on_route": 110,
+        "dropoff_index_on_route": 114,
+        "rider_trip_coverage_pct": 8,
+        "driver_detour_m": 4432
+      }
+    ]
+  },
+  {
+    "search_id": 3,
+    "description": "Backtracking trap - reverse direction along a UANL morning route",
+    "pickup": {
+      "lat": 25.72863,
+      "lng": -100.30572
+    },
+    "dropoff": {
+      "lat": 25.71548,
+      "lng": -100.28035
+    },
+    "rider_date": "2026-04-30",
+    "rider_time": "08:00",
+    "matches": [
+      {
+        "rank": 1,
+        "route_id": 1144,
+        "driver_name": "Iván R.",
+        "score": 88.9,
+        "pickup_distance_to_route_m": 264,
+        "dropoff_distance_to_route_m": 207,
+        "pickup_index_on_route": 82,
+        "dropoff_index_on_route": 114,
+        "rider_trip_coverage_pct": 100,
+        "driver_detour_m": 2412
+      },
+      {
+        "rank": 2,
+        "route_id": 1035,
+        "driver_name": "Esteban G.",
+        "score": 22.0,
+        "pickup_distance_to_route_m": 3283,
+        "dropoff_distance_to_route_m": 567,
+        "pickup_index_on_route": 114,
+        "dropoff_index_on_route": 124,
+        "rider_trip_coverage_pct": 37,
+        "driver_detour_m": 4994
+      }
+    ]
+  },
+  {
+    "search_id": 4,
+    "description": "Low coverage - long cross-metro trip with mixed coverage",
+    "pickup": {
+      "lat": 25.745,
+      "lng": -100.395
+    },
+    "dropoff": {
+      "lat": 25.6707,
+      "lng": -100.3107
+    },
+    "rider_date": "2026-04-30",
+    "rider_time": "08:00",
+    "matches": [
+      {
+        "rank": 1,
+        "route_id": 1038,
+        "driver_name": "Itzel V.",
+        "score": 57.6,
+        "pickup_distance_to_route_m": 1278,
+        "dropoff_distance_to_route_m": 960,
+        "pickup_index_on_route": 176,
+        "dropoff_index_on_route": 315,
+        "rider_trip_coverage_pct": 100,
+        "driver_detour_m": 2238
+      }
+    ]
+  },
+  {
+    "search_id": 5,
+    "description": "High detour - pickup far from any active corridor",
+    "pickup": {
+      "lat": 25.73,
+      "lng": -100.43
+    },
+    "dropoff": {
+      "lat": 25.6514,
+      "lng": -100.2895
+    },
+    "rider_date": "2026-04-30",
+    "rider_time": "08:00",
+    "matches": [
+      {
+        "rank": 1,
+        "route_id": 1038,
+        "driver_name": "Itzel V.",
+        "score": 65.5,
+        "pickup_distance_to_route_m": 1750,
+        "dropoff_distance_to_route_m": 155,
+        "pickup_index_on_route": 158,
+        "dropoff_index_on_route": 367,
+        "rider_trip_coverage_pct": 100,
+        "driver_detour_m": 1905
+      }
+    ]
+  },
+  {
+    "search_id": 6,
+    "description": "No valid match - rider going opposite of all morning commute flows",
+    "pickup": {
+      "lat": 25.72863,
+      "lng": -100.30572
+    },
+    "dropoff": {
+      "lat": 25.73,
+      "lng": -100.43
+    },
+    "rider_date": "2026-04-30",
+    "rider_time": "08:00",
+    "matches": []
+  }
+]
